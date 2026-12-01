@@ -10,7 +10,7 @@
 	</PropertyGroup>
 
 	<!-- Build Scripts -->
-	<Target Name="CopyModToGame" AfterTargets="PostBuildEvent">
+	<Target Name="CopyPluginToGame" AfterTargets="PostBuildEvent">
 		<Exec Command="powershell -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\build\CopyPlugin.ps1&quot; -ProjectDirectory &quot;$(MSBuildProjectDirectory)&quot; -AssemblyName &quot;$(AssemblyName)&quot; -Configuration &quot;$(Configuration)&quot;" />
 	</Target>
 
