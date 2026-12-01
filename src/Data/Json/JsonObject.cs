@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using Utf8Json;
 using Utf8Json.Resolvers;
 
-namespace Vanish.Data.Json;
+namespace SkeletonOverhaul.Data.Json;
 
 /// <summary>
 /// Base class for objects that can be serialized to and from JSON via Utf8Json.

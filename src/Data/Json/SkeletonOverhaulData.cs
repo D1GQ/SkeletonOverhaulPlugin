@@ -1,6 +1,4 @@
-﻿using Vanish.Data.Json;
-
-namespace SkeletonOverhaul.Data.Json;
+﻿namespace SkeletonOverhaul.Data.Json;
 
 internal sealed class SkeletonOverhaulData : JsonObject
 {
