@@ -45,6 +45,7 @@ Available settings include:
 | `StartDisguisedChancePercent` | Chance (0-100) that the spawn disguise is applied. |
 | `StartDisguiseDurationSeconds` | How long, in seconds, the spawn disguise lasts. |
 | `StartDisguiseRevealUnlockRemainingSeconds` | SCP-3114 can't reveal during the spawn disguise until this many seconds remain on it. |
+| `AllowToCommunicateWithHumansWhen` | Allows SCP-3114 to communicate with humans when in the specified disguise statess. |
 | `InvisibilityAbility` | Enables the invisibility ability, activated with the SCP-3114 keybind in the server-specific settings. |
 | `InvisibilityAbilityDurationSeconds` | How long, in seconds, the invisibility lasts. |
 | `InvisibilityAbilityCooldownSeconds` | Cooldown, in seconds, before invisibility can be used again. It starts when the invisibility ends. |
