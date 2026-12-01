@@ -8,7 +8,6 @@ using SkeletonOverhaul.Modules.Role.Scp3114;
 using SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 using SkeletonOverhaul.Utilities;
 using UnityEngine;
-using VoiceChat;
 
 namespace SkeletonOverhaul.Modules;
 
@@ -61,20 +60,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
 
         Scp3114InvisibilityAbility.Setup(ev.Player, role);
         Scp3114SpawnDisguise.LateUpdateSpawnDisguise(ev.Player, role);
-    }
-
-    public override void OnPlayerReceivingVoiceMessage(PlayerReceivingVoiceMessageEventArgs ev)
-    {
-        if (ev.Sender.Role != RoleTypeId.Scp3114)
-            return;
-
-        if (ev.Player.IsHuman)
-        {
-            if (ev.Sender.ReferenceHub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.AllowToCommunicateWithHumansWhen))
-            {
-                ev.Message.Channel = VoiceChatChannel.Proximity;
-            }
-        }
     }
 
     public override void OnPlayerHurting(PlayerHurtingEventArgs ev)
