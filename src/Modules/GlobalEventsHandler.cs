@@ -61,7 +61,7 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         Scp3114InvisibilityAbility.Setup(ev.Player, role);
         Scp3114SpawnDisguise.LateUpdateSpawnDisguise(ev.Player, role);
         ev.Player.SendBroadcast("<b>Scp-3114 Rework Provided By: ".ToColor(Color.red)
-            + $"{SkeletonOverhaulPlugin.PluginInfo.PluginName} v{SkeletonOverhaulPlugin.PluginInfo.PluginVersion}".ToColor(Color.gray) + "</b>", 10);
+            + $"{SkeletonOverhaulPlugin.PluginInfo.PluginName} v{SkeletonOverhaulPlugin.PluginInfo.PluginVersion}".ToColor(Color.gray) + "</b>", 10, shouldClearPrevious: true);
     }
 
     public override void OnPlayerHurting(PlayerHurtingEventArgs ev)

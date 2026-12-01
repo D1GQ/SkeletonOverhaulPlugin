@@ -91,20 +91,6 @@ internal static class SkeletonOverhaulUtils
     }
 
     /// <summary>
-    /// Gets an existing component of the specified type or adds one if it does not exist.
-    /// </summary>
-    /// <typeparam name="T">The type of component to retrieve or add.</typeparam>
-    /// <param name="gameObject">The GameObject to search for or attach the component to.</param>
-    /// <returns>The existing or newly added component.</returns>
-    internal static T GetOrAddComponent<T>(this GameObject gameObject) where T : Component
-    {
-        if (gameObject.TryGetComponent<T>(out var component))
-            return component;
-
-        return gameObject.AddComponent<T>();
-    }
-
-    /// <summary>
     /// Determines whether any of the specified flags are present.
     /// </summary>
     /// <param name="value">The current flags.</param>

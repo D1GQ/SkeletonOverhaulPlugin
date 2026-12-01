@@ -11,7 +11,7 @@ internal static class Scp3114InventoryPatch
 {
     [HarmonyPatch(typeof(Scp3114Inventory), nameof(Scp3114Inventory.OnStatusChanged))]
     [HarmonyPrefix]
-    private static bool OnStatusChanged_Prefix(Scp3114Inventory __instance)
+    private static bool Scp3114Inventory_OnStatusChanged_Prefix(Scp3114Inventory __instance)
     {
         // Allow the original method to execute when item destruction is disabled.
         if (!SkeletonOverhaulPlugin.Instance.Config.DestroyItemsOnReveal)
@@ -31,7 +31,7 @@ internal static class Scp3114InventoryPatch
 
             // Randomly destroy the item or drop it.
             if (ShouldDestroy(SkeletonOverhaulPlugin.Instance.Config.ItemDestroyChancePercent))
-                inventory.ServerRemoveItem(item.ItemSerial, item.PickupDropModel);
+                inventory.ServerRemoveItem(item.ItemSerial, null);
             else
                 inventory.ServerDropItem(item.ItemSerial);
         }

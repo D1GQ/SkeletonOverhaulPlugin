@@ -1,6 +1,5 @@
 ﻿using CustomPlayerEffects;
 using LabApi.Features.Wrappers;
-using Mirror;
 using PlayerRoles;
 using PlayerRoles.PlayableScps.Scp3114;
 using PlayerRoles.Subroutines;
@@ -14,37 +13,27 @@ namespace SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 /// <summary>
 /// Manages SCP-3114's invisibility ability, including activation, cancellation, cooldowns, and visibility related effects.
 /// </summary>
-internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
+internal sealed class Scp3114InvisibilityAbility : Scp3114AbilityBase<Scp3114InvisibilityAbility>
 {
-    /// <summary>
-    /// Maps players to their active invisibility ability instances.
-    /// </summary>
-    private static readonly PlayerItemLookup<Scp3114InvisibilityAbility> AbilityLookup = new();
-
     /// <summary>
     /// Tracks the ability's cooldown.
     /// </summary>
     private readonly AbilityCooldown _cooldown = new();
 
     /// <summary>
-    /// The player who owns this ability.
+    /// The SCP-3114 slap subroutine used to cancel invisibility when triggered (null if the role has none).
     /// </summary>
-    private Player _owner = null!;
-
-    /// <summary>
-    /// The SCP-3114 role associated with this ability.
-    /// </summary>
-    private Scp3114Role _role = null!;
-
-    /// <summary>
-    /// The SCP-3114 slap subroutine used to cancel invisibility when triggered.
-    /// </summary>
-    private Scp3114Slap _slap = null!;
+    private Scp3114Slap? _slap;
 
     /// <summary>
     /// Indicates whether the ability is waiting for its cooldown to finish.
     /// </summary>
     private bool _awaitingReady;
+
+    /// <summary>
+    /// Stores the last cooldown value sent to the owner to avoid repeatedly displaying the same hint.
+    /// </summary>
+    private float _lastSentCooldown = -1f;
 
     /// <summary>
     /// Gets whether the ability is currently on cooldown.
@@ -54,49 +43,54 @@ internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
     /// <summary>
     /// Gets whether the owner is currently invisible.
     /// </summary>
-    private bool IsInvisible => IsActive(_owner);
+    private bool IsInvisible => IsActive(Owner);
 
     /// <summary>
     /// Initializes the invisibility ability for an SCP-3114 player.
     /// </summary>
-    /// <param name="owner">The player who owns the ability.</param>
-    /// <param name="scp3114Role">The SCP-3114 role instance.</param>
     internal static void Setup(Player owner, Scp3114Role scp3114Role)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbility)
             return;
 
-        var ability = scp3114Role.gameObject.GetOrAddComponent<Scp3114InvisibilityAbility>();
-        ability._owner = owner;
-        ability._role = scp3114Role;
+        Create(owner, scp3114Role);
+    }
 
-        ability.ForceCancel(false);
-        ability._cooldown.Trigger(SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbilityCooldownSeconds / 2);
-        AbilityLookup[owner] = ability;
+    /// <inheritdoc/>
+    protected override void OnSetup()
+    {
+        ForceCancel(false);
+        _cooldown.Trigger(SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbilityCooldownSeconds / 2);
 
-        if (scp3114Role.SubroutineModule.TryGetSubroutine<Scp3114Slap>(out var slap))
+        if (ScpRole.SubroutineModule.TryGetSubroutine<Scp3114Slap>(out var slap))
         {
-            ability._slap = slap;
-            slap.OnTriggered += ability.Cancel;
+            _slap = slap;
+            slap.OnTriggered += Cancel;
         }
 
-        StatusEffectBase.OnDisabled += ability.OnEffectDisabled;
+        StatusEffectBase.OnDisabled += OnEffectDisabled;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnCleanup()
+    {
+        // _slap is null when the role had no slap subroutine, so guard the unsubscribe.
+        if (_slap != null)
+            _slap.OnTriggered -= Cancel;
+
+        StatusEffectBase.OnDisabled -= OnEffectDisabled;
     }
 
     /// <summary>
     /// Checks whether the specified player is currently invisible.
     /// </summary>
-    /// <param name="player">The player to check.</param>
-    /// <returns><see langword="true"/> if the player is an invisible SCP-3114; otherwise, <see langword="false"/>.</returns>
     internal static bool IsActive(Player player)
     {
         if (player.Role != RoleTypeId.Scp3114)
             return false;
 
         if (player.TryGetEffect<FogControl>(out var effect))
-        {
             return effect.IsEnabled;
-        }
 
         return false;
     }
@@ -104,26 +98,23 @@ internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
     /// <summary>
     /// Cancels the invisibility ability when its owner is hurt.
     /// </summary>
-    /// <param name="player">The player who was hurt.</param>
     internal static void OnPlayerHurting(Player player)
     {
         if (player.Role != RoleTypeId.Scp3114)
             return;
 
-        if (!AbilityLookup.TryGet(player, out var ability))
+        if (!TryGet(player, out var ability))
             return;
 
         ability.Cancel();
     }
 
     /// <summary>
-    /// Handles the disabling of a status effect on the ability's owner.
     /// Cancels invisibility when the owner's FogControl effect is disabled.
     /// </summary>
-    /// <param name="effect">The status effect that was disabled.</param>
     private void OnEffectDisabled(StatusEffectBase effect)
     {
-        if (effect is not FogControl || _owner.IsDestroyed || effect.Hub != _owner.ReferenceHub)
+        if (effect is not FogControl || Owner.IsDestroyed || effect.Hub != Owner.ReferenceHub)
             return;
 
         ForceCancel(true);
@@ -131,10 +122,7 @@ internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
 
     /// <summary>
     /// Handles activation requests from the player's configured ability keybind.
-    /// Checks the player's role, disguise state, and ability cooldown before activating invisibility.
     /// </summary>
-    /// <param name="player">The player requesting activation.</param>
-    /// <param name="key">The server-specific keybind setting associated with the request.</param>
     internal static void OnAbility(Player player, SSKeybindSetting key)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbility)
@@ -150,11 +138,9 @@ internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
         }
 
         if (role.CurIdentity.Status == DisguiseStatus.Equipping)
-        {
             return;
-        }
 
-        if (!AbilityLookup.TryGet(player, out var ability))
+        if (!TryGet(player, out var ability))
             return;
 
         if (ability.IsInvisible)
@@ -176,9 +162,9 @@ internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
     {
         var config = SkeletonOverhaulPlugin.Instance.Config;
 
-        _owner.EnableEffect<Slowness>(60, config.InvisibilityAbilityDurationSeconds);
-        _owner.EnableEffect<FogControl>(255, config.InvisibilityAbilityDurationSeconds);
-        _owner.EnableEffect<Blurred>(1, 0.1f, true);
+        Owner.EnableEffect<Slowness>(60, config.InvisibilityAbilityDurationSeconds);
+        Owner.EnableEffect<FogControl>(255, config.InvisibilityAbilityDurationSeconds);
+        Owner.EnableEffect<Blurred>(1, 0.1f, true);
         _cooldown.Trigger(float.MaxValue);
         _awaitingReady = true;
 
@@ -186,19 +172,17 @@ internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
         var players = Player.GetAll();
         foreach (Player player in players)
         {
-            if (player == _owner || !player.IsAlive)
+            if (player == Owner || !player.IsAlive)
                 continue;
 
-            if (player.Faction == _owner.Faction)
+            if (player.Faction == Owner.Faction)
                 continue;
 
-            if (!HitboxIdentity.IsEnemy(_owner.ReferenceHub, player.ReferenceHub))
+            if (!HitboxIdentity.IsEnemy(Owner.ReferenceHub, player.ReferenceHub))
                 continue;
 
-            if (SkeletonOverhaulUtils.CanSee(_owner.ReferenceHub, player.ReferenceHub, maxDistance))
-            {
+            if (SkeletonOverhaulUtils.CanSee(Owner.ReferenceHub, player.ReferenceHub, maxDistance))
                 player.EnableEffect<Blurred>(1, 0.2f, true);
-            }
         }
     }
 
@@ -217,85 +201,62 @@ internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
     /// Immediately removes invisibility effects and resets the cooldown.
     /// Optionally plays the reveal animation by updating the owner's disguise identity.
     /// </summary>
-    /// <param name="playRevealAnimation">Whether to play the reveal animation.</param>
     private void ForceCancel(bool playRevealAnimation)
     {
-        _owner.DisableEffect<Slowness>();
-        _owner.DisableEffect<FogControl>();
+        Owner.DisableEffect<Slowness>();
+        Owner.DisableEffect<FogControl>();
         _cooldown.Trigger(SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbilityCooldownSeconds);
         _awaitingReady = true;
 
         if (playRevealAnimation)
         {
-            _role.CurIdentity.Ragdoll = null;
-            _role.CurIdentity.Status = DisguiseStatus.Active;
-            _role._identity.ServerResendIdentity();
-            _role.CurIdentity.Status = DisguiseStatus.None;
-            _role._identity.ServerResendIdentity();
+            ScpRole.CurIdentity.Ragdoll = null;
+            ScpRole.CurIdentity.Status = DisguiseStatus.Active;
+            ScpRole._identity.ServerResendIdentity();
+            ScpRole.CurIdentity.Status = DisguiseStatus.None;
+            ScpRole._identity.ServerResendIdentity();
         }
     }
 
-    /// <summary>
-    /// Stores the last cooldown value sent to the owner to avoid repeatedly displaying the same hint.
-    /// </summary>
-    private float _lastSentCooldown = -1f;
-
-    private void Update()
+    /// <inheritdoc/>
+    protected override void OnTick()
     {
-        if (!NetworkServer.active)
-            return;
-
-        if (_owner == null || _owner.RoleBase is not Scp3114Role)
-        {
-            Destroy(this);
-            return;
-        }
-
         if (IsInvisible)
         {
-            var ownerPos = _owner.Position;
+            var ownerPos = Owner.Position;
             var players = Player.GetAll();
             foreach (Player player in players)
             {
-                if (player == _owner || !player.IsAlive)
+                if (player == Owner || !player.IsAlive)
                     continue;
 
-                if (player.Faction == _owner.Faction)
+                if (player.Faction == Owner.Faction)
                     continue;
 
                 if (Vector3.Distance(ownerPos, player.Position) > 5f)
                     continue;
 
                 if (player.TryGetEffect<Deafened>(out var effect) && effect.Duration < 0.25f)
-                {
                     player.EnableEffect(effect, 1, 1.5f, true);
-                }
             }
         }
 
-        if (_awaitingReady)
+        if (!_awaitingReady)
+            return;
+
+        if (!OnCooldown)
         {
-            if (!OnCooldown)
-            {
-                _awaitingReady = false;
-                _owner.SendHint("Invisibility Ready".ToColor(Color.green), 5f);
-                _lastSentCooldown = -1f;
-            }
-            else if (_cooldown.Remaining < 5.5f && _lastSentCooldown != Mathf.RoundToInt(_cooldown.Remaining))
-            {
-                if (_cooldown.Remaining < 1f)
-                    return;
-
-                _lastSentCooldown = Mathf.RoundToInt(_cooldown.Remaining);
-                _owner.SendHint($"Invisibility on cooldown: {_cooldown.Remaining:0}s".ToColor(Color.red), 1.2f);
-            }
+            _awaitingReady = false;
+            Owner.SendHint("Invisibility Ready".ToColor(Color.green), 5f);
+            _lastSentCooldown = -1f;
         }
-    }
+        else if (_cooldown.Remaining < 5.5f && _lastSentCooldown != Mathf.RoundToInt(_cooldown.Remaining))
+        {
+            if (_cooldown.Remaining < 1f)
+                return;
 
-    private void OnDestroy()
-    {
-        _slap.OnTriggered -= Cancel;
-        StatusEffectBase.OnDisabled -= OnEffectDisabled;
-        AbilityLookup.Remove(_owner);
+            _lastSentCooldown = Mathf.RoundToInt(_cooldown.Remaining);
+            Owner.SendHint($"Invisibility on cooldown: {_cooldown.Remaining:0}s".ToColor(Color.red), 1.2f);
+        }
     }
 }

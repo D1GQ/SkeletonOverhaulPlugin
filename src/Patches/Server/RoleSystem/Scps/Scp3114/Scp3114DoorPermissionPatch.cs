@@ -11,7 +11,7 @@ internal static class Scp3114DoorPermissionPatch
 {
     [HarmonyPatch(typeof(Scp3114Role), nameof(Scp3114Role.GetPermissions))]
     [HarmonyPostfix]
-    private static void Scp3114Role_EnableSpawning_Postfix(Scp3114Role __instance, ref DoorPermissionFlags __result)
+    private static void Scp3114Role_GetPermissions_Postfix(Scp3114Role __instance, ref DoorPermissionFlags __result)
     {
         // Only apply the restriction when the SCP-3114 is disguised and its owner can be resolved.
         if (__instance.Disguised && __instance.TryGetOwner(out var hub) && Player.TryGet(hub.gameObject, out var player))

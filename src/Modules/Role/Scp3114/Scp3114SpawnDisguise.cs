@@ -36,7 +36,12 @@ internal static class Scp3114SpawnDisguise
 
         RoleTypeId roleTypeId = Random.value > 0.5 ? RoleTypeId.ClassD : RoleTypeId.Scientist;
 
-        Ragdoll? body = Ragdoll.SpawnRagdoll(roleTypeId, Vector3.zero, player.Rotation, new Scp3114DamageHandler { StartingRagdoll = true }, player.Nickname + SPAWN_DISGUISE_RAGDOLL_POSTFIX);
+        if (!roleTypeId.TryGetRandomSpawnPoint(out Vector3 position, out float rotation))
+            return null;
+
+        Ragdoll? body = Ragdoll.SpawnRagdoll(roleTypeId, Vector3.zero, Quaternion.Euler(0f, rotation, 0f),
+            new Scp3114DamageHandler { StartingRagdoll = true }, player.Nickname + SPAWN_DISGUISE_RAGDOLL_POSTFIX, Vector3.zero);
+
         if (body == null)
             return null;
 
@@ -45,12 +50,7 @@ internal static class Scp3114SpawnDisguise
         scp3114Role.CurIdentity.Status = Scp3114Identity.DisguiseStatus.Active;
         scp3114Role._identity.RemainingDuration.Trigger(SkeletonOverhaulPlugin.Instance.Config.StartDisguiseDurationSeconds);
 
-        if (roleTypeId.TryGetRandomSpawnPoint(out Vector3 position, out float rotation))
-        {
-            return (position, rotation);
-        }
-
-        return null;
+        return (position, rotation);
     }
 
     /// <summary>
@@ -82,7 +82,10 @@ internal static class Scp3114SpawnDisguise
         var ragdoll = scp3114Role.CurIdentity.Ragdoll;
         if (ragdoll != null && ragdoll.Info.Nickname.Contains(SPAWN_DISGUISE_RAGDOLL_POSTFIX))
         {
+            scp3114Role.Disguised = false;
+            scp3114Role.CurIdentity.Ragdoll = null;
             NetworkServer.Destroy(ragdoll.gameObject);
+            scp3114Role._identity.ServerResendIdentity();
         }
     }
 }
