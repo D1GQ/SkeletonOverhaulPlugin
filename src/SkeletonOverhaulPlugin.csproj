@@ -1,0 +1,71 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net48</TargetFramework>
+		<PlatformTarget>x64</PlatformTarget>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<LangVersion>latest</LangVersion>
+	</PropertyGroup>
+
+	<!-- Build Scripts -->
+	<Target Name="CopyModToGame" AfterTargets="PostBuildEvent">
+		<Exec Command="powershell -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\build\CopyPlugin.ps1&quot; -ProjectDirectory &quot;$(MSBuildProjectDirectory)&quot; -AssemblyName &quot;$(AssemblyName)&quot; -Configuration &quot;$(Configuration)&quot;" />
+	</Target>
+
+	<ItemGroup>
+		<PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
+		<PackageReference Include="Lib.Harmony" Version="2.2.2" />
+		<PackageReference Include="Northwood.LabAPI" Version="1.1.7" Publicize="true" />
+	</ItemGroup>
+
+	<!-- References -->
+	<ItemGroup>
+		<!-- Game core assemblies -->
+		<Reference Include="Assembly-CSharp">
+			<HintPath>$(GameManagedPath)\Assembly-CSharp.dll</HintPath>
+			<Publicize>true</Publicize>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="Assembly-CSharp-firstpass">
+			<HintPath>$(GameManagedPath)\Assembly-CSharp-firstpass.dll</HintPath>
+			<Publicize>true</Publicize>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="Mirror">
+			<HintPath>$(GameManagedPath)\Mirror.dll</HintPath>
+			<Publicize>true</Publicize>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="CommandSystem.Core">
+			<HintPath>$(GameManagedPath)\CommandSystem.Core.dll</HintPath>
+			<Publicize>true</Publicize>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="Pooling">
+			<HintPath>$(GameManagedPath)\Pooling.dll</HintPath>
+			<Publicize>true</Publicize>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="YamlDotNet">
+			<HintPath>$(GameManagedPath)\YamlDotNet.dll</HintPath>
+			<Publicize>true</Publicize>
+			<Private>false</Private>
+		</Reference>
+
+		<!-- Unity assemblies -->
+		<Reference Include="UnityEngine.CoreModule">
+			<HintPath>$(GameManagedPath)\UnityEngine.CoreModule.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="Unity.Mathematics">
+			<HintPath>$(GameManagedPath)\Unity.Mathematics.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="UnityEngine.PhysicsModule">
+			<HintPath>$(GameManagedPath)\UnityEngine.PhysicsModule.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+	</ItemGroup>
+
+</Project>
