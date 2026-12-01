@@ -1,5 +1,6 @@
-﻿
-using LabApi.Features.Wrappers;
+﻿using LabApi.Features.Wrappers;
+using Mirror;
+using PlayerRoles.PlayableScps.Scp3114;
 using SkeletonOverhaul.Data;
 using SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 using UnityEngine;
@@ -23,6 +24,11 @@ internal static class Scp3114ServerSettings
     private const int INVISIBILITY_ABILITY_KEY_ID = 311404;
 
     /// <summary>
+    /// The setting ID assigned to the dance keybind.
+    /// </summary>
+    private const int DANCE_KEY_ID = 311405;
+
+    /// <summary>
     /// Gets or sets the header for SCP spawn preference settings.
     /// </summary>
     private static SSGroupHeader PreferenceGroupHeader = null!;
@@ -40,7 +46,12 @@ internal static class Scp3114ServerSettings
     /// <summary>
     /// Gets or sets the invisibility ability keybind setting.
     /// </summary>
-    private static SSKeybindSetting AbilityKeybind = null!;
+    private static SSKeybindSetting InvisibilityAbilityKeybind = null!;
+
+    /// <summary>
+    /// Gets or sets the dance keybind setting.
+    /// </summary>
+    private static SSKeybindSetting DanceKeybind = null!;
 
     /// <summary>
     /// Initializes SCP-3114 server-specific settings and registers the setting value event handler.
@@ -52,23 +63,26 @@ internal static class Scp3114ServerSettings
             PreferenceGroupHeader = new SSGroupHeader("SCP SPAWN PREFERENCES");
             Scp3114PreferenceSlider = new SSSliderSetting(SCP3114_SPAWN_PREFERENCE_ID, "SCP-3114", -5, 5, 0f, true, valueToStringFormat: "0");
 
+            AbilityGroupHeader = new SSGroupHeader("SCP-3114 ABILITIES");
+
             if (SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbility)
             {
-                AbilityGroupHeader = new SSGroupHeader("SCP-3114 ABILITIES");
-                AbilityKeybind = new SSKeybindSetting(INVISIBILITY_ABILITY_KEY_ID, "Invisibility Ability", KeyCode.X, preventInteractionOnGui: true,
+                InvisibilityAbilityKeybind = new SSKeybindSetting(INVISIBILITY_ABILITY_KEY_ID, "Invisibility Ability", KeyCode.F, preventInteractionOnGui: true,
                     hint: "Activates the custom SCP-3114 invisibility ability while playing as SCP-3114.");
             }
+
+            DanceKeybind = new SSKeybindSetting(DANCE_KEY_ID, "Dance", KeyCode.L, preventInteractionOnGui: true, hint: "Have a dance party!");
 
             var existing = ServerSpecificSettingsSync.DefinedSettings ?? [];
             if (SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbility)
             {
                 ServerSpecificSettingsSync.DefinedSettings =
-                    [.. existing, PreferenceGroupHeader, Scp3114PreferenceSlider, AbilityGroupHeader, AbilityKeybind];
+                    [.. existing, PreferenceGroupHeader, Scp3114PreferenceSlider, AbilityGroupHeader, InvisibilityAbilityKeybind, DanceKeybind];
             }
             else
             {
                 ServerSpecificSettingsSync.DefinedSettings =
-                    [.. existing, PreferenceGroupHeader, Scp3114PreferenceSlider];
+                    [.. existing, PreferenceGroupHeader, Scp3114PreferenceSlider, AbilityGroupHeader, DanceKeybind];
             }
         }
 
@@ -85,7 +99,7 @@ internal static class Scp3114ServerSettings
         ServerSpecificSettingsSync.DefinedSettings =
             [.. (ServerSpecificSettingsSync.DefinedSettings ?? []).Where(s =>
                 s != Scp3114PreferenceSlider && s != PreferenceGroupHeader &&
-                s != AbilityKeybind && s != AbilityGroupHeader)];
+                s != InvisibilityAbilityKeybind && s != DanceKeybind && s != AbilityGroupHeader)];
 
         ServerSpecificSettingsSync.SendToAll();
     }
@@ -123,6 +137,10 @@ internal static class Scp3114ServerSettings
             case SSKeybindSetting key when key.SettingId == INVISIBILITY_ABILITY_KEY_ID:
                 OnAbilityKey(hub, key);
                 break;
+
+            case SSKeybindSetting key when key.SettingId == DANCE_KEY_ID:
+                OnDanceKey(hub, key);
+                break;
         }
     }
 
@@ -158,6 +176,55 @@ internal static class Scp3114ServerSettings
         if (player != null)
         {
             Scp3114InvisibilityAbility.OnAbility(player, key);
+        }
+    }
+
+    /// <summary>
+    /// Handles activation of the dance action through its configured keybind.
+    /// </summary>
+    /// <param name="hub">The player who activated the keybind.</param>
+    /// <param name="key">The keybind setting containing the input state.</param>
+    private static void OnDanceKey(ReferenceHub hub, SSKeybindSetting key)
+    {
+        if (!key.SyncIsPressed)
+            return;
+
+        Player player = Player.Get(hub);
+        if (player != null)
+        {
+            if (player.RoleBase is not Scp3114Role role)
+                return;
+
+            if (role.Disguised)
+                return;
+
+            if (Scp3114InvisibilityAbility.IsActive(player))
+                return;
+
+            if (role.SubroutineModule.TryGetSubroutine<Scp3114Dance>(out var scp3114Dance))
+            {
+                if (!role.SkeletonIdle)
+                    return;
+
+                byte[] data = new byte[1];
+                if (!scp3114Dance.IsDancing)
+                {
+                    data[0] = 1;
+                }
+                else
+                {
+                    data[0] = 0;
+                }
+                var reader = NetworkReaderPool.Get(data);
+                try
+                {
+                    scp3114Dance.ServerProcessCmd(reader);
+                }
+                finally
+                {
+                    NetworkReaderPool.Return(reader);
+                }
+            }
         }
     }
 }
