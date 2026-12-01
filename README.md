@@ -58,5 +58,6 @@ Available settings include:
 | `StrangleCooldownOnKillSeconds` | Strangle cooldown, in seconds, after killing a target. |
 | `StrangleCooldownOnReleaseSeconds` | Strangle cooldown, in seconds, after the player releases the strangle. |
 | `StrangleCooldownOnInterruptedSeconds` | Strangle cooldown, in seconds, after the strangle is interrupted. |
+| `SlapDamageDealt` | Amount of damage dealt by SCP-3114's primary slap attack. |
 | `DestroyItemsOnReveal` | Whether items held by the disguise are destroyed when SCP-3114 reveals. |
 | `ItemDestroyChancePercent` | Chance (0-100) that each item is destroyed on reveal. Only used if `DestroyItemsOnReveal` is enabled. |

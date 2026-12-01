@@ -70,6 +70,9 @@ internal partial class SkeletonOverhaulPlugin
         [Description("Strangle cooldown, in seconds, after the strangle is interrupted.")]
         public float StrangleCooldownOnInterruptedSeconds { get; set; } = 3f;
 
+        [Description("Amount of damage dealt by SCP-3114's primary slap attack.")]
+        public float SlapDamageDealt { get; set; } = 20f;
+
         [Description("Whether items held by the disguise are destroyed when SCP-3114 reveals.")]
         public bool DestroyItemsOnReveal { get; set; } = true;
 

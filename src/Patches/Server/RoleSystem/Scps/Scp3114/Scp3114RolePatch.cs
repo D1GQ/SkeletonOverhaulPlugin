@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using PlayerRoles.PlayableScps.Scp049;
 using PlayerRoles.PlayableScps.Scp3114;
+using PlayerRoles.PlayableScps.Subroutines;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -35,8 +36,7 @@ internal static class Scp3114RolePatch
 
     [HarmonyPatch(typeof(Scp3114Disguise), nameof(Scp3114Disguise.OnProgressSet))]
     [HarmonyTranspiler]
-    private static IEnumerable<CodeInstruction> Scp3114Disguise_OnProgressSet_Transpiler(
-        IEnumerable<CodeInstruction> instructions)
+    private static IEnumerable<CodeInstruction> Scp3114Disguise_OnProgressSet_Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         foreach (CodeInstruction instruction in instructions)
         {
@@ -47,7 +47,6 @@ internal static class Scp3114RolePatch
                 continue;
             }
 
-            // Preserve all instructions that do not call the original Duration getter.
             yield return instruction;
         }
     }
@@ -55,5 +54,35 @@ internal static class Scp3114RolePatch
     private static float GetDuration(Scp3114Disguise instance)
     {
         return SkeletonOverhaulPlugin.Instance.Config.RagdollCooldownOnCancelSeconds;
+    }
+
+    // Cache the original DamageAmount getter.
+    private static readonly MethodInfo DamageAmountGetterInstruction =
+        AccessTools.PropertyGetter(typeof(ScpAttackAbilityBase<Scp3114Role>), nameof(ScpAttackAbilityBase<Scp3114Role>.DamageAmount));
+
+    // Cache the replacement method.
+    private static readonly MethodInfo DamageAmountGetterInjection =
+        AccessTools.Method(typeof(Scp3114RolePatch), nameof(GetSlapDamage));
+
+    [HarmonyPatch(typeof(Scp3114Slap), nameof(Scp3114Slap.DamagePlayers))]
+    [HarmonyTranspiler]
+    private static IEnumerable<CodeInstruction> Scp3114Slap_DamagePlayers_Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        foreach (CodeInstruction instruction in instructions)
+        {
+            // Replace the original DamageAmount getter with the configured damage value.
+            if (instruction.Calls(DamageAmountGetterInstruction))
+            {
+                yield return new CodeInstruction(OpCodes.Call, DamageAmountGetterInjection);
+                continue;
+            }
+
+            yield return instruction;
+        }
+    }
+
+    private static float GetSlapDamage(Scp3114Slap instance)
+    {
+        return SkeletonOverhaulPlugin.Instance.Config.SlapDamageDealt;
     }
 }
