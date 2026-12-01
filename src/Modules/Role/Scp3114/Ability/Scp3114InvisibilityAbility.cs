@@ -14,7 +14,7 @@ namespace SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 /// <summary>
 /// Manages SCP-3114's invisibility ability, including activation, cancellation, cooldowns, and visibility related effects.
 /// </summary>
-internal class Scp3114InvisibilityAbility : MonoBehaviour
+internal sealed class Scp3114InvisibilityAbility : MonoBehaviour
 {
     /// <summary>
     /// Maps players to their active invisibility ability instances.

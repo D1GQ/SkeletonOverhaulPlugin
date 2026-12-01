@@ -13,7 +13,7 @@ namespace SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 /// <summary>
 /// Implements the SCP-3114 enraged ability, allowing players to become enraged after taking damage and revealing themselves within a limited time window.
 /// </summary>
-internal class Scp3114EnragedAbility : MonoBehaviour
+internal sealed class Scp3114EnragedAbility : MonoBehaviour
 {
     /// <summary>
     /// Tracks active enraged abilities associated with their respective players.
