@@ -1,4 +1,5 @@
-﻿using LabApi.Events.Arguments.PlayerEvents;
+﻿
+using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Events.Arguments.Scp3114Events;
 using LabApi.Events.CustomHandlers;
 using PlayerRoles;
@@ -27,6 +28,11 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         Scp3114SpawnDisguise.DisposeRagdoll(role);
     }
 
+    public override void OnPlayerSpawned(PlayerSpawnedEventArgs ev)
+    {
+        Scp3114BaseDisguise.LastTimeSpawnSet[ev.Player] = DateTime.UtcNow;
+    }
+
     public override void OnPlayerSpawning(PlayerSpawningEventArgs ev)
     {
         if (ev.Role is not Scp3114Role role)
@@ -37,11 +43,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         {
             ev.SetSpawnpoint(spawnPoint.Value.pos, spawnPoint.Value.rot);
         }
-    }
-
-    public override void OnPlayerSpawned(PlayerSpawnedEventArgs ev)
-    {
-        Scp3114BaseDisguise.LastTimeSpawnSet[ev.Player] = DateTime.UtcNow;
     }
 
     public override void OnPlayerChangingRole(PlayerChangingRoleEventArgs ev)
@@ -132,6 +133,7 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
             scp3114Disguise.ServerSendRpc(true);
         }
     }
+
 
     public override void OnPlayerValidatedVisibility(PlayerValidatedVisibilityEventArgs ev)
     {
