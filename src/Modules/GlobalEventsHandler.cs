@@ -8,6 +8,7 @@ using SkeletonOverhaul.Modules.Role.Scp3114;
 using SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 using SkeletonOverhaul.Utilities;
 using UnityEngine;
+using VoiceChat;
 
 namespace SkeletonOverhaul.Modules;
 
@@ -62,6 +63,20 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         Scp3114SpawnDisguise.LateUpdateSpawnDisguise(ev.Player, role);
     }
 
+    public override void OnPlayerReceivingVoiceMessage(PlayerReceivingVoiceMessageEventArgs ev)
+    {
+        if (ev.Sender.Role != RoleTypeId.Scp3114)
+            return;
+
+        if (ev.Player.IsHuman)
+        {
+            if (ev.Sender.ReferenceHub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.AllowToCommunicateWithHumansWhen))
+            {
+                ev.Message.Channel = VoiceChatChannel.Proximity;
+            }
+        }
+    }
+
     public override void OnPlayerHurting(PlayerHurtingEventArgs ev)
     {
         if (ev.Player.RoleBase is not Scp3114Role role)
@@ -69,7 +84,7 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
 
         if (role.Disguised)
         {
-            if (ev.Player.ReferenceHub.GetDisguiseFlags().HasFlag(SkeletonOverhaulPlugin.Instance.Config.TakeDamageFromDisguisedFactionWhen))
+            if (ev.Player.ReferenceHub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.TakeDamageFromDisguisedFactionWhen))
             {
                 if (ev.Attacker != null && ev.Attacker.Faction == role.CurIdentity.Ragdoll.Info.RoleType.GetFaction())
                 {
@@ -78,7 +93,7 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
                 }
             }
 
-            if (ev.Player.ReferenceHub.GetDisguiseFlags().HasFlag(SkeletonOverhaulPlugin.Instance.Config.AllowEnragedAbilityWhen))
+            if (ev.Player.ReferenceHub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.AllowEnragedAbilityWhen))
             {
                 Scp3114EnragedAbility.OnTakenDamage(ev.Player, role);
             }

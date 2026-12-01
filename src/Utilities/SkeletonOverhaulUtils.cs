@@ -74,7 +74,7 @@ internal static class SkeletonOverhaulUtils
     internal static DisguiseStateFlags GetDisguiseFlags(this ReferenceHub hub)
     {
         if (hub.roleManager.CurrentRole is not Scp3114Role role)
-            return DisguiseStateFlags.Skeleton;
+            return DisguiseStateFlags.None;
 
         if (!role.Disguised)
             return DisguiseStateFlags.Skeleton;
@@ -102,5 +102,19 @@ internal static class SkeletonOverhaulUtils
             return component;
 
         return gameObject.AddComponent<T>();
+    }
+
+    /// <summary>
+    /// Determines whether any of the specified flags are present.
+    /// </summary>
+    /// <param name="value">The current flags.</param>
+    /// <param name="flags">The flags to check for.</param>
+    /// <returns>
+    /// <see langword="true"/> if at least one specified flag is present; otherwise,
+    /// <see langword="false"/>.
+    /// </returns>
+    public static bool HasAnyFlag(this Enum value, Enum flags)
+    {
+        return (Convert.ToUInt64(value) & Convert.ToUInt64(flags)) != 0;
     }
 }

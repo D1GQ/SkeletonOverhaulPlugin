@@ -31,6 +31,9 @@ internal partial class SkeletonOverhaulPlugin
         [Description("SCP-3114 can't reveal during the spawn disguise until this many seconds remain on it.")]
         public float StartDisguiseRevealUnlockRemainingSeconds { get; set; } = 30f;
 
+        [Description("Allows SCP-3114 to communicate with humans when in the specified disguise states. " + DISGUISE_FLAGS_HELP)]
+        public DisguiseStateFlags AllowToCommunicateWithHumansWhen { get; set; } = DisguiseStateFlags.SpawnDisguise | DisguiseStateFlags.Disguise;
+
         [Description("Enables the invisibility ability, activated with the SCP-3114 keybind in the server-specific settings.")]
         public bool InvisibilityAbility { get; set; } = true;
 

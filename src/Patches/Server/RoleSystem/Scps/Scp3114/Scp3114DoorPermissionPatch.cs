@@ -17,7 +17,7 @@ internal static class Scp3114DoorPermissionPatch
         if (__instance.Disguised && __instance.TryGetOwner(out var hub) && Player.TryGet(hub.gameObject, out var player))
         {
             // Check whether the current disguise type is configured to have its door access restricted.
-            if (!SkeletonOverhaulPlugin.Instance.Config.RestrictDoorAccessWhen.HasFlag(hub.GetDisguiseFlags()))
+            if (!hub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.RestrictDoorAccessWhen))
                 return;
 
             // Check whether the player is holding an item that provides door permissions.
