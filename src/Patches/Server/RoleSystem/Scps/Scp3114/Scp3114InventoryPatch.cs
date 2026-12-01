@@ -13,11 +13,11 @@ internal static class Scp3114InventoryPatch
     [HarmonyPrefix]
     private static bool OnStatusChanged_Prefix(Scp3114Inventory __instance)
     {
-        var config = SkeletonOverhaulPlugin.Instance.Config;
-
-        if (!config.DestroyItemsOnReveal)
+        // Allow the original method to execute when item destruction is disabled.
+        if (!SkeletonOverhaulPlugin.Instance.Config.DestroyItemsOnReveal)
             return true;
 
+        // Ensure the SCP-3114 has a valid owner with an initialized inventory.
         if (!__instance.Role.TryGetOwner(out var hub) || hub.inventory == null)
             return true;
 
@@ -29,7 +29,8 @@ internal static class Scp3114InventoryPatch
             if (item == null)
                 continue;
 
-            if (ShouldDestroy(config.ItemDestroyChancePercent))
+            // Randomly destroy the item or drop it.
+            if (ShouldDestroy(SkeletonOverhaulPlugin.Instance.Config.ItemDestroyChancePercent))
                 inventory.ServerRemoveItem(item.ItemSerial, item.PickupDropModel);
             else
                 inventory.ServerDropItem(item.ItemSerial);
@@ -38,20 +39,25 @@ internal static class Scp3114InventoryPatch
         var ammoTypes = new List<ItemType>(inventory.UserInventory.ReserveAmmo.Keys);
         foreach (ItemType ammoType in ammoTypes)
         {
+            // Skip ammunition types that no longer exist or have no reserved ammunition.
             if (!inventory.UserInventory.ReserveAmmo.TryGetValue(ammoType, out ushort amount) || amount == 0)
                 continue;
 
-            if (ShouldDestroy(config.ItemDestroyChancePercent))
+            // Randomly destroy the ammunition or drop it.
+            if (ShouldDestroy(SkeletonOverhaulPlugin.Instance.Config.ItemDestroyChancePercent))
             {
+                // Remove all stored ammunition of this type and synchronize the change with clients.
                 inventory.UserInventory.ReserveAmmo[ammoType] = 0;
-                inventory.SendAmmoNextFrame = true;
             }
             else
             {
+                // Drop the stored ammunition without applying minimum ammunition restrictions.
                 inventory.ServerDropAmmo(ammoType, amount, checkMinimals: false);
             }
         }
+        inventory.SendAmmoNextFrame = true;
 
+        // Clear the current inventory time instance after processing its contents.
         inventory.CurInstance = null;
 
         return false;

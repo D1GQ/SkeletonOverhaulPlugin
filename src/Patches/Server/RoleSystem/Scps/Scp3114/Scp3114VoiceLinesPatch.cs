@@ -16,11 +16,13 @@ internal class Scp3114VoiceLinesPatch
         if (player == null)
             return true;
 
+        // Prevent voice lines from playing while SCP-3114 is disguised.
         if (__instance.CastRole.Disguised)
         {
             return false;
         }
 
+        // Prevent voice lines from playing while the invisibility ability is active.
         if (Scp3114InvisibilityAbility.IsActive(player))
         {
             return false;

@@ -1,4 +1,5 @@
-﻿using InventorySystem;
+﻿
+using InventorySystem;
 using LabApi.Features.Extensions;
 using LabApi.Features.Wrappers;
 using Mirror;
@@ -9,10 +10,22 @@ using Random = UnityEngine.Random;
 
 namespace SkeletonOverhaul.Modules.Role.Scp3114;
 
+/// <summary>
+/// Handles the creation, initialization, and cleanup of SCP-3114 spawn disguises.
+/// </summary>
 internal static class Scp3114SpawnDisguise
 {
+    /// <summary>
+    /// A unique nickname suffix used to identify ragdolls created as initial spawn disguises.
+    /// </summary>
     internal const string SPAWN_DISGUISE_RAGDOLL_POSTFIX = "<size=0>INITIAL-DISGUISE</size>";
 
+    /// <summary>
+    /// Attempts to create an initial disguise for an SCP-3114 player and determine a spawn position.
+    /// </summary>
+    /// <param name="player">The SCP-3114 player receiving the disguise.</param>
+    /// <param name="scp3114Role">The SCP-3114 role whose identity will be assigned the disguise.</param>
+    /// <returns>A tuple containing the spawn position and rotation if successful; otherwise, <see langword="null"/>.</returns>
     internal static (Vector3 pos, float rot)? TrySpawnDisguise(Player player, Scp3114Role scp3114Role)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.StartDisguised)
@@ -40,6 +53,12 @@ internal static class Scp3114SpawnDisguise
         return null;
     }
 
+    /// <summary>
+    /// Performs delayed initialization of an SCP-3114 spawn disguise, resending its identity
+    /// and granting the disguised role's loadout.
+    /// </summary>
+    /// <param name="player">The SCP-3114 player whose spawn disguise is being initialized.</param>
+    /// <param name="scp3114Role">The SCP-3114 role containing the current disguise identity.</param>
     internal static void LateUpdateSpawnDisguise(Player player, Scp3114Role scp3114Role)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.StartDisguised)
@@ -54,6 +73,10 @@ internal static class Scp3114SpawnDisguise
         }
     }
 
+    /// <summary>
+    /// Destroys the ragdoll associated with an SCP-3114 spawn disguise, if one exists.
+    /// </summary>
+    /// <param name="scp3114Role">The SCP-3114 role whose spawn disguise ragdoll should be destroyed.</param>
     internal static void DisposeRagdoll(Scp3114Role scp3114Role)
     {
         var ragdoll = scp3114Role.CurIdentity.Ragdoll;

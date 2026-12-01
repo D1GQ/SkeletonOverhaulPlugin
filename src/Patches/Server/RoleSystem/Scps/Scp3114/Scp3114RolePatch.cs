@@ -13,8 +13,10 @@ internal static class Scp3114RolePatch
     [HarmonyPostfix]
     private static void Scp3114Role_Awake_Postfix(Scp3114Role __instance)
     {
+        // Override the default disguise duration with the configured value.
         __instance._identity._disguiseDurationSeconds = SkeletonOverhaulPlugin.Instance.Config.DisguiseDurationSeconds;
 
+        // Override the strangle cooldowns when the strangle subroutine is available.
         if (__instance.SubroutineModule.TryGetSubroutine<Scp3114Strangle>(out var scp3114Strangle))
         {
             scp3114Strangle._onKillCooldown = SkeletonOverhaulPlugin.Instance.Config.StrangleCooldownOnKillSeconds;
@@ -23,9 +25,11 @@ internal static class Scp3114RolePatch
         }
     }
 
+    // Cache the original Duration getter used by the disguise progress method.
     private static readonly MethodInfo DurationGetterInstruction =
         AccessTools.PropertyGetter(typeof(RagdollAbilityBase<Scp3114Role>), "Duration");
 
+    // Cache the replacement method that supplies the configured cooldown duration.
     private static readonly MethodInfo DurationGetterInjection =
         AccessTools.Method(typeof(Scp3114RolePatch), nameof(GetDuration));
 
@@ -36,12 +40,14 @@ internal static class Scp3114RolePatch
     {
         foreach (CodeInstruction instruction in instructions)
         {
+            // Replace calls to the original Duration getter with the custom duration method.
             if (instruction.Calls(DurationGetterInstruction))
             {
                 yield return new CodeInstruction(OpCodes.Call, DurationGetterInjection);
                 continue;
             }
 
+            // Preserve all instructions that do not call the original Duration getter.
             yield return instruction;
         }
     }

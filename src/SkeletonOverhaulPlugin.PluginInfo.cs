@@ -15,7 +15,7 @@ internal partial class SkeletonOverhaulPlugin
         /// <summary>
         /// A short description of what the plugin does.
         /// </summary>
-        internal const string PluginDescription = "A plugin that dose a complete overhaul of SCP-3114";
+        internal const string PluginDescription = "A plugin that gives SCP-3114 a complete overhaul with configurable options";
 
         /// <summary>
         /// The author of the plugin.

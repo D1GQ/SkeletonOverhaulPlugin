@@ -11,19 +11,56 @@ using static PlayerRoles.PlayableScps.Scp3114.Scp3114Identity;
 
 namespace SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 
+/// <summary>
+/// Manages SCP-3114's invisibility ability, including activation, cancellation, cooldowns, and visibility related effects.
+/// </summary>
 internal class Scp3114InvisibilityAbility : MonoBehaviour
 {
+    /// <summary>
+    /// Maps players to their active invisibility ability instances.
+    /// </summary>
     private static readonly PlayerItemLookup<Scp3114InvisibilityAbility> AbilityLookup = new();
+
+    /// <summary>
+    /// Tracks the ability's cooldown.
+    /// </summary>
     private readonly AbilityCooldown _cooldown = new();
 
+    /// <summary>
+    /// The player who owns this ability.
+    /// </summary>
     private Player _owner = null!;
+
+    /// <summary>
+    /// The SCP-3114 role associated with this ability.
+    /// </summary>
     private Scp3114Role _role = null!;
+
+    /// <summary>
+    /// The SCP-3114 slap subroutine used to cancel invisibility when triggered.
+    /// </summary>
     private Scp3114Slap _slap = null!;
+
+    /// <summary>
+    /// Indicates whether the ability is waiting for its cooldown to finish.
+    /// </summary>
     private bool _awaitingReady;
 
+    /// <summary>
+    /// Gets whether the ability is currently on cooldown.
+    /// </summary>
     private bool OnCooldown => !_cooldown.IsReady;
+
+    /// <summary>
+    /// Gets whether the owner is currently invisible.
+    /// </summary>
     private bool IsInvisible => IsActive(_owner);
 
+    /// <summary>
+    /// Initializes the invisibility ability for an SCP-3114 player.
+    /// </summary>
+    /// <param name="owner">The player who owns the ability.</param>
+    /// <param name="scp3114Role">The SCP-3114 role instance.</param>
     internal static void Setup(Player owner, Scp3114Role scp3114Role)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbility)
@@ -46,6 +83,11 @@ internal class Scp3114InvisibilityAbility : MonoBehaviour
         StatusEffectBase.OnDisabled += ability.OnEffectDisabled;
     }
 
+    /// <summary>
+    /// Checks whether the specified player is currently invisible.
+    /// </summary>
+    /// <param name="player">The player to check.</param>
+    /// <returns><see langword="true"/> if the player is an invisible SCP-3114; otherwise, <see langword="false"/>.</returns>
     internal static bool IsActive(Player player)
     {
         if (player.Role != RoleTypeId.Scp3114)
@@ -59,6 +101,10 @@ internal class Scp3114InvisibilityAbility : MonoBehaviour
         return false;
     }
 
+    /// <summary>
+    /// Cancels the invisibility ability when its owner is hurt.
+    /// </summary>
+    /// <param name="player">The player who was hurt.</param>
     internal static void OnPlayerHurting(Player player)
     {
         if (player.Role != RoleTypeId.Scp3114)
@@ -70,6 +116,11 @@ internal class Scp3114InvisibilityAbility : MonoBehaviour
         ability.Cancel();
     }
 
+    /// <summary>
+    /// Handles the disabling of a status effect on the ability's owner.
+    /// Cancels invisibility when the owner's FogControl effect is disabled.
+    /// </summary>
+    /// <param name="effect">The status effect that was disabled.</param>
     private void OnEffectDisabled(StatusEffectBase effect)
     {
         if (effect is not FogControl || _owner.IsDestroyed || effect.Hub != _owner.ReferenceHub)
@@ -78,6 +129,12 @@ internal class Scp3114InvisibilityAbility : MonoBehaviour
         ForceCancel(true);
     }
 
+    /// <summary>
+    /// Handles activation requests from the player's configured ability keybind.
+    /// Checks the player's role, disguise state, and ability cooldown before activating invisibility.
+    /// </summary>
+    /// <param name="player">The player requesting activation.</param>
+    /// <param name="key">The server-specific keybind setting associated with the request.</param>
     internal static void OnAbility(Player player, SSKeybindSetting key)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbility)
@@ -112,6 +169,9 @@ internal class Scp3114InvisibilityAbility : MonoBehaviour
         ability.Activate();
     }
 
+    /// <summary>
+    /// Activates invisibility, applies the associated status effects, and obscures nearby enemies who can see the owner.
+    /// </summary>
     private void Activate()
     {
         var config = SkeletonOverhaulPlugin.Instance.Config;
@@ -142,6 +202,9 @@ internal class Scp3114InvisibilityAbility : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Cancels invisibility if the owner is currently invisible.
+    /// </summary>
     private void Cancel()
     {
         if (!IsInvisible)
@@ -150,6 +213,11 @@ internal class Scp3114InvisibilityAbility : MonoBehaviour
         ForceCancel(true);
     }
 
+    /// <summary>
+    /// Immediately removes invisibility effects and resets the cooldown.
+    /// Optionally plays the reveal animation by updating the owner's disguise identity.
+    /// </summary>
+    /// <param name="playRevealAnimation">Whether to play the reveal animation.</param>
     private void ForceCancel(bool playRevealAnimation)
     {
         _owner.DisableEffect<Slowness>();
@@ -167,7 +235,11 @@ internal class Scp3114InvisibilityAbility : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Stores the last cooldown value sent to the owner to avoid repeatedly displaying the same hint.
+    /// </summary>
     private float _lastSentCooldown = -1f;
+
     private void Update()
     {
         if (!NetworkServer.active)

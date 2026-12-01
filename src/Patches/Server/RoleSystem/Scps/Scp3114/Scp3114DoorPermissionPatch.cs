@@ -13,11 +13,15 @@ internal static class Scp3114DoorPermissionPatch
     [HarmonyPostfix]
     private static void Scp3114Role_EnableSpawning_Postfix(Scp3114Role __instance, ref DoorPermissionFlags __result)
     {
+        // Only apply the restriction when the SCP-3114 is disguised and its owner can be resolved.
         if (__instance.Disguised && __instance.TryGetOwner(out var hub) && Player.TryGet(hub.gameObject, out var player))
         {
+            // Check whether the current disguise type is configured to have its door access restricted.
             if (!SkeletonOverhaulPlugin.Instance.Config.RestrictDoorAccessWhen.HasFlag(hub.GetDisguiseFlags()))
                 return;
 
+            // Check whether the player is holding an item that provides door permissions.
+            // If not, revoke all door permissions granted by the original method.
             if (player.CurrentItem == null || player.CurrentItem.Base is not IDoorPermissionProvider)
             {
                 __result = DoorPermissionFlags.None;
