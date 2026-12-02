@@ -81,6 +81,7 @@ internal sealed class Scp3114InvisibilityAbility : Scp3114AbilityBase<Scp3114Inv
         if (ScpRole.SubroutineModule.TryGetSubroutine<Scp3114Strangle>(out var strangle))
         {
             _strangle = strangle;
+            _strangle.ServerOnBegin += Cancel;
         }
 
         if (ScpRole.SubroutineModule.TryGetSubroutine<Scp3114Dance>(out var dance))
@@ -95,6 +96,7 @@ internal sealed class Scp3114InvisibilityAbility : Scp3114AbilityBase<Scp3114Inv
     protected override void OnCleanup()
     {
         _slap.OnTriggered -= Cancel;
+        _strangle.ServerOnBegin -= Cancel;
         StatusEffectBase.OnDisabled -= OnEffectDisabled;
     }
 
