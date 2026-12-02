@@ -59,6 +59,7 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
             return;
 
         Scp3114HijackAbility.Setup(ev.Player, role);
+        Scp3114EnragedAbility.Setup(ev.Player, role);
         Scp3114SpawnDisguise.FinalizeSpawnDisguise(ev.Player, role);
         ev.Player.SendBroadcast("<b>Scp-3114 Rework Provided By: ".ToColor(Color.red)
             + $"{SkeletonOverhaulPlugin.PluginInfo.PluginName} v{SkeletonOverhaulPlugin.PluginInfo.PluginVersion}".ToColor(Color.gray) + "</b>", 10, shouldClearPrevious: true);
@@ -71,7 +72,7 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
 
         if (role.Disguised)
         {
-            if (ev.Player.ReferenceHub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.TakeDamageFromDisguisedFactionWhen))
+            if (!ev.Player.ReferenceHub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.TakeDamageFromDisguisedFactionWhen))
             {
                 if (ev.Attacker != null && ev.Attacker.Faction == role.CurIdentity.Ragdoll.Info.RoleType.GetFaction())
                 {
