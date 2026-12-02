@@ -4,5 +4,6 @@
 /src/obj
 /src/.editorconfig
 /src/.vscode
+/src/**.user
 /src/References/**.dll
 /src/build/plugin_folder_path
