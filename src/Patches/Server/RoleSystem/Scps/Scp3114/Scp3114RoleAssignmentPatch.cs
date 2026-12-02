@@ -20,47 +20,81 @@ internal static class Scp3114RoleAssignmentPatch
         __result = SkeletonOverhaulPlugin.Instance.Config.Scp3114Enabled;
     }
 
+    // Delegate to vanilla's compiler-generated GetSyncedPreference local function.
+    private static Func<ReferenceHub, RoleTypeId, int>? _vanillaGetSyncedPreference;
+
+    // Cache the replacement method.
+    private static readonly MethodInfo GetSyncedPreferenceInjection =
+        AccessTools.Method(typeof(Scp3114RoleAssignmentPatch), nameof(GetSyncedPreference));
+
     [HarmonyPatch(typeof(ScpSpawner), nameof(ScpSpawner.GetCombinedPreferencePoints))]
-    [HarmonyPrefix]
-    private static bool ScpSpawner_GetCombinedPreferencePoints_Prefix(ReferenceHub ply, RoleTypeId scp, List<RoleTypeId> otherScps, ref int __result)
+    [HarmonyTranspiler]
+    private static IEnumerable<CodeInstruction> ScpSpawner_GetCombinedPreferencePoints_Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        // Ignore preference points for SCPs that do not respect player preferences.
-        if (PlayerRoleLoader.AllRoles[scp] is not ISpawnableScp { RespectPreferences: true })
+        foreach (CodeInstruction instruction in instructions)
         {
-            __result = 0;
-            return false;
+            // Replace calls to vanilla's preference lookup with the wrapper below.
+            if (IsSyncedPreferenceCall(instruction, out MethodInfo vanilla))
+            {
+                // Capture the vanilla method as a delegate the first time it is found,
+                // so the wrapper can fall back to it for every role except SCP-3114.
+                if (_vanillaGetSyncedPreference == null)
+                {
+                    _vanillaGetSyncedPreference =
+                        (Func<ReferenceHub, RoleTypeId, int>)Delegate.CreateDelegate(typeof(Func<ReferenceHub, RoleTypeId, int>), vanilla);
+                }
+
+                yield return new CodeInstruction(OpCodes.Call, GetSyncedPreferenceInjection)
+                {
+                    labels = instruction.labels,
+                    blocks = instruction.blocks,
+                };
+
+                continue;
+            }
+
+            yield return instruction;
+        }
+    }
+
+    /// <summary>
+    /// Determines whether an IL instruction is a call to vanilla's compiler-generated
+    /// <c>GetSyncedPreference</c> local function inside <c>ScpSpawner.GetCombinedPreferencePoints</c>.
+    /// </summary>
+    /// <param name="instruction">The IL instruction to inspect.</param>
+    /// <param name="method"> When this method returns <see langword="true"/>, the matched vanilla method; otherwise <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> if the instruction calls the vanilla preference lookup; otherwise <see langword="false"/>.</returns>
+    private static bool IsSyncedPreferenceCall(CodeInstruction instruction, out MethodInfo method)
+    {
+        if (instruction.opcode == OpCodes.Call &&
+            instruction.operand is MethodInfo candidate &&
+            candidate.Name.Contains("GetSyncedPreference"))
+        {
+            method = candidate;
+            return true;
         }
 
-        // Calculate the selected SCP's preference and subtract the preferences
-        // for all other SCPs already selected for this round.
-        int points = GetPreference(ply, scp);
-        foreach (RoleTypeId other in otherScps)
-            points -= GetPreference(ply, other);
-
-        __result = points;
+        method = null!;
         return false;
     }
 
-    private static int GetPreference(ReferenceHub ply, RoleTypeId scp)
+    private static int GetSyncedPreference(ReferenceHub ply, RoleTypeId scp)
     {
-        // Retrieve SCP-3114's preference from the plugin's custom player data.
+        // Only SCP-3114 reads from the plugin's data; everything else stays vanilla.
         if (scp == RoleTypeId.Scp3114)
+        {
             return DataManager.SkeletonOverhaulData.GetUserScp3114Preference(ply);
+        }
 
-        // Return zero when the player has no client connection or no saved preferences.
-        if (ply.connectionToClient == null ||
-            !ScpSpawnPreferences.Preferences.TryGetValue(ply.connectionToClient.connectionId, out var prefs))
-            return 0;
-
-        // Retrieve the player's preference for the specified SCP, defaulting to zero.
-        return prefs.Preferences.TryGetValue(scp, out int value) ? value : 0;
+        // Defer to the game's own lookup for all other SCPs.
+        return _vanillaGetSyncedPreference!(ply, scp);
     }
 
-    // Cache the original GetSpawnChance method used by the SCP selection process.
+    // Cache the original method.
     private static readonly MethodInfo GetSpawnChanceInstruction =
         AccessTools.Method(typeof(ISpawnableScp), nameof(ISpawnableScp.GetSpawnChance), [typeof(List<RoleTypeId>)]);
 
-    // Cache the replacement method that applies the configured SCP combination restrictions.
+    // Cache the replacement method.
     private static readonly MethodInfo GetSpawnChanceInjection =
         AccessTools.Method(typeof(Scp3114RoleAssignmentPatch), nameof(GetSpawnChance));
 
