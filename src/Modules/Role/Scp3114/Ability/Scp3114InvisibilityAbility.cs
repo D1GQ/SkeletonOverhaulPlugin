@@ -21,9 +21,19 @@ internal sealed class Scp3114InvisibilityAbility : Scp3114AbilityBase<Scp3114Inv
     private readonly AbilityCooldown _cooldown = new();
 
     /// <summary>
-    /// The SCP-3114 slap subroutine used to cancel invisibility when triggered (null if the role has none).
+    /// The SCP-3114 slap subroutine.
     /// </summary>
-    private Scp3114Slap? _slap;
+    private Scp3114Slap _slap = null!;
+
+    /// <summary>
+    /// The SCP-3114 strangle subroutine.
+    /// </summary>
+    private Scp3114Strangle _strangle = null!;
+
+    /// <summary>
+    /// The SCP-3114 dance subroutine.
+    /// </summary>
+    private Scp3114Dance _dance = null!;
 
     /// <summary>
     /// Indicates whether the ability is waiting for its cooldown to finish.
@@ -68,16 +78,23 @@ internal sealed class Scp3114InvisibilityAbility : Scp3114AbilityBase<Scp3114Inv
             slap.OnTriggered += Cancel;
         }
 
+        if (ScpRole.SubroutineModule.TryGetSubroutine<Scp3114Strangle>(out var strangle))
+        {
+            _strangle = strangle;
+        }
+
+        if (ScpRole.SubroutineModule.TryGetSubroutine<Scp3114Dance>(out var dance))
+        {
+            _dance = dance;
+        }
+
         StatusEffectBase.OnDisabled += OnEffectDisabled;
     }
 
     /// <inheritdoc/>
     protected override void OnCleanup()
     {
-        // _slap is null when the role had no slap subroutine, so guard the unsubscribe.
-        if (_slap != null)
-            _slap.OnTriggered -= Cancel;
-
+        _slap.OnTriggered -= Cancel;
         StatusEffectBase.OnDisabled -= OnEffectDisabled;
     }
 
@@ -140,8 +157,24 @@ internal sealed class Scp3114InvisibilityAbility : Scp3114AbilityBase<Scp3114Inv
         if (role.CurIdentity.Status == DisguiseStatus.Equipping)
             return;
 
+        if (role.SubroutineModule.TryGetSubroutine<Scp3114Strangle>(out var scp3114Strangle)
+            && scp3114Strangle.SyncTarget is { Target: not null })
+        {
+            return;
+        }
+
         if (!TryGet(player, out var ability))
             return;
+
+        if (ability._strangle.SyncTarget is { Target: not null })
+        {
+            return;
+        }
+
+        if (ability._dance.IsDancing)
+        {
+            return;
+        }
 
         if (ability.IsInvisible)
             return;
