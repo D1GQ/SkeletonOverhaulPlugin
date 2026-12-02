@@ -55,6 +55,8 @@ Available settings include:
 | `DisguiseDurationSeconds` | How long, in seconds, a normal disguise lasts. |
 | `RagdollCooldownOnCancelSeconds` | Ragdoll disguise cooldown, in seconds, applied when a disguise attempt is cancelled. |
 | `RagdollCooldownAfterDisguiseSeconds` | Ragdoll disguise cooldown, in seconds, applied after a disguise ends. |
+| `StrangleWindowBehavior` | Controls how the SCP-3114 strangle window behaves.
+| `StrangleWindowSeconds` | How long, in seconds, SCP-3114 can strangle after revealing. |
 | `StrangleCooldownOnKillSeconds` | Strangle cooldown, in seconds, after killing a target. |
 | `StrangleCooldownOnReleaseSeconds` | Strangle cooldown, in seconds, after the player releases the strangle. |
 | `StrangleCooldownOnInterruptedSeconds` | Strangle cooldown, in seconds, after the strangle is interrupted. |
