@@ -53,6 +53,7 @@ Available settings include:
 | `TakeDamageFromDisguisedFactionWhen` | Disguise states in which SCP-3114 takes damage from members of the same faction it is disguised as. |
 | `RestrictDoorAccessWhen` | Disguise states in which SCP door access is restricted. |
 | `DisguiseDurationSeconds` | How long, in seconds, a normal disguise lasts. |
+| `HideRagdollOnDisguised` | Whether the ragdoll is hidden when SCP-3114 disguises as it, leaving no body behind. When false, the ragdoll is converted to bones like vanilla. |
 | `RagdollCooldownOnCancelSeconds` | Ragdoll disguise cooldown, in seconds, applied when a disguise attempt is cancelled. |
 | `RagdollCooldownAfterDisguiseSeconds` | Ragdoll disguise cooldown, in seconds, applied after a disguise ends. |
 | `StrangleWindowBehavior` | Controls how the SCP-3114 strangle window behaves.

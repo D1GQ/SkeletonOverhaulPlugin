@@ -11,6 +11,7 @@ internal partial class SkeletonOverhaulPlugin
         private const string DISGUISE_FLAGS_HELP = "Possible values: None, Skeleton, Disguise, SpawnDisguise, All.";
         private const string ASSIGNED_WITH_HELP = "Possible values: Scp079, Scp049, Scp939, Scp106, Scp173, Scp096.";
         private const string STRANGLE_BEHAVIOR_HELP = "Possible values: Normal, ClearOnStrangleKill, ClearOnAnyKill, Always.";
+        private const string RAGDOLL_BEHAVIOR_HELP = "Possible values: Normal, Hide.";
 
         [Description("Whether SCP-3114 is enabled at all. When false, SCP-3114 will never be assigned or set up.")]
         public bool Scp3114Enabled { get; set; } = true;
@@ -55,6 +56,9 @@ internal partial class SkeletonOverhaulPlugin
 
         [Description("How long, in seconds, a normal disguise lasts.")]
         public float DisguiseDurationSeconds { get; set; } = 150f;
+
+        [Description("Whether the ragdoll is hidden when SCP-3114 disguises as it, leaving no body behind. When false, the ragdoll is converted to bones like vanilla.")]
+        public bool HideRagdollOnDisguised { get; set; } = false;
 
         [Description("Ragdoll disguise cooldown, in seconds, applied when a disguise attempt is cancelled.")]
         public float RagdollCooldownOnCancelSeconds { get; set; } = 5f;
