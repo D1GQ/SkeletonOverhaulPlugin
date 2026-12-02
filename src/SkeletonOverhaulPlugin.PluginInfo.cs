@@ -25,7 +25,7 @@ internal partial class SkeletonOverhaulPlugin
         /// <summary>
         /// The current version of the plugin.
         /// </summary>
-        internal const string PluginVersion = "1.1.0";
+        internal const string PluginVersion = "1.2.0";
 
         /// <summary>
         /// The unique identifier for the plugin.
