@@ -103,4 +103,12 @@ internal static class SkeletonOverhaulUtils
     {
         return (Convert.ToUInt64(value) & Convert.ToUInt64(flags)) != 0;
     }
+
+    public static void ForceSetStrangleWindow(this Scp3114Strangle strangle, float window)
+    {
+        strangle._maxKeyHoldTime = window;
+        strangle._rpcType = Scp3114Strangle.RpcType.StrangleTimer;
+        strangle.ServerSendRpc(true);
+        strangle._maxKeyHoldTime = float.MinValue;
+    }
 }

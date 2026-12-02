@@ -58,7 +58,7 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         if (ev.NewRole is not Scp3114Role role)
             return;
 
-        Scp3114InvisibilityAbility.Setup(ev.Player, role);
+        Scp3114HijackAbility.Setup(ev.Player, role);
         Scp3114SpawnDisguise.FinalizeSpawnDisguise(ev.Player, role);
         ev.Player.SendBroadcast("<b>Scp-3114 Rework Provided By: ".ToColor(Color.red)
             + $"{SkeletonOverhaulPlugin.PluginInfo.PluginName} v{SkeletonOverhaulPlugin.PluginInfo.PluginVersion}".ToColor(Color.gray) + "</b>", 10, shouldClearPrevious: true);
@@ -79,23 +79,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
                     return;
                 }
             }
-
-            if (ev.Player.ReferenceHub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.AllowEnragedAbilityWhen))
-            {
-                Scp3114EnragedAbility.OnTakenDamage(ev.Player, role);
-            }
-        }
-        else
-        {
-            Scp3114InvisibilityAbility.OnPlayerHurting(ev.Player);
-        }
-    }
-
-    public override void OnScp3114Disguising(Scp3114DisguisingEventArgs ev)
-    {
-        if (Scp3114InvisibilityAbility.IsActive(ev.Player))
-        {
-            ev.IsAllowed = false;
         }
     }
 
@@ -126,7 +109,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         if (ev.Player.RoleBase is not Scp3114Role role)
             return;
 
-        Scp3114EnragedAbility.OnRevealed(ev.Player);
         Scp3114SpawnDisguise.DisposeRagdoll(role);
         if (role.SubroutineModule.TryGetSubroutine<Scp3114Disguise>(out var scp3114Disguise) &&
             SkeletonOverhaulPlugin.Instance.Config.RagdollCooldownAfterDisguiseSeconds > 0f)
@@ -136,21 +118,13 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         }
     }
 
-
     public override void OnPlayerValidatedVisibility(PlayerValidatedVisibilityEventArgs ev)
     {
         if (ev.Target.RoleBase is not Scp3114Role role)
             return;
 
         if (!role.Disguised)
-        {
-            if (Scp3114InvisibilityAbility.IsActive(ev.Target) && ev.Target.Faction != ev.Player.Faction && ev.Player.IsAlive)
-            {
-                ev.IsVisible = false;
-            }
-
             return;
-        }
 
         if (!Scp3114BaseDisguise.LastTimeSpawnSet.TryGet(ev.Player, out var lastRoleSetTime))
             return;

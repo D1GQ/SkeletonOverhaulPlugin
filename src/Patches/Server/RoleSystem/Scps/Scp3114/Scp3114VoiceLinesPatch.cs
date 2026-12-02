@@ -22,11 +22,8 @@ internal class Scp3114VoiceLinesPatch
             return false;
         }
 
-        // Prevent voice lines from playing while the invisibility ability is active.
-        if (Scp3114InvisibilityAbility.IsActive(player))
-        {
+        if (Scp3114HijackAbility.IsActive(player))
             return false;
-        }
 
         return true;
     }

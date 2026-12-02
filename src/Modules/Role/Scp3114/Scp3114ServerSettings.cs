@@ -19,9 +19,9 @@ internal static class Scp3114ServerSettings
     private const int SCP3114_SPAWN_PREFERENCE_ID = 311403;
 
     /// <summary>
-    /// The setting ID assigned to the invisibility ability keybind.
+    /// The setting ID assigned to the hijack ability keybind.
     /// </summary>
-    private const int INVISIBILITY_ABILITY_KEY_ID = 311404;
+    private const int HIJACK_ABILITY_KEY_ID = 311404;
 
     /// <summary>
     /// The setting ID assigned to the dance keybind.
@@ -44,9 +44,9 @@ internal static class Scp3114ServerSettings
     private static SSGroupHeader AbilityGroupHeader = null!;
 
     /// <summary>
-    /// Gets or sets the invisibility ability keybind setting.
+    /// Gets or sets the Hijack ability keybind setting.
     /// </summary>
-    private static SSKeybindSetting InvisibilityAbilityKeybind = null!;
+    private static SSKeybindSetting HijackAbilityKeybind = null!;
 
     /// <summary>
     /// Gets or sets the dance keybind setting.
@@ -65,19 +65,19 @@ internal static class Scp3114ServerSettings
 
             AbilityGroupHeader = new SSGroupHeader("SCP-3114 ABILITIES");
 
-            if (SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbility)
+            if (SkeletonOverhaulPlugin.Instance.Config.HijackAbility)
             {
-                InvisibilityAbilityKeybind = new SSKeybindSetting(INVISIBILITY_ABILITY_KEY_ID, "Invisibility Ability", KeyCode.F, preventInteractionOnGui: true,
-                    hint: "Activates the custom SCP-3114 invisibility ability while playing as SCP-3114.");
+                HijackAbilityKeybind = new SSKeybindSetting(HIJACK_ABILITY_KEY_ID, "Hijack Ability", KeyCode.F, preventInteractionOnGui: true,
+                    hint: "Activates the custom SCP-3114 Hijack Ability while playing as SCP-3114.");
             }
 
             DanceKeybind = new SSKeybindSetting(DANCE_KEY_ID, "Dance", KeyCode.L, preventInteractionOnGui: true, hint: "Have a dance party!");
 
             var existing = ServerSpecificSettingsSync.DefinedSettings ?? [];
-            if (SkeletonOverhaulPlugin.Instance.Config.InvisibilityAbility)
+            if (SkeletonOverhaulPlugin.Instance.Config.HijackAbility)
             {
                 ServerSpecificSettingsSync.DefinedSettings =
-                    [.. existing, PreferenceGroupHeader, Scp3114PreferenceSlider, AbilityGroupHeader, InvisibilityAbilityKeybind, DanceKeybind];
+                    [.. existing, PreferenceGroupHeader, Scp3114PreferenceSlider, AbilityGroupHeader, HijackAbilityKeybind, DanceKeybind];
             }
             else
             {
@@ -99,7 +99,7 @@ internal static class Scp3114ServerSettings
         ServerSpecificSettingsSync.DefinedSettings =
             [.. (ServerSpecificSettingsSync.DefinedSettings ?? []).Where(s =>
                 s != Scp3114PreferenceSlider && s != PreferenceGroupHeader &&
-                s != InvisibilityAbilityKeybind && s != DanceKeybind && s != AbilityGroupHeader)];
+                s != HijackAbilityKeybind && s != DanceKeybind && s != AbilityGroupHeader)];
 
         ServerSpecificSettingsSync.SendToAll();
     }
@@ -134,7 +134,7 @@ internal static class Scp3114ServerSettings
                 OnPreferenceChanged(hub, slider);
                 break;
 
-            case SSKeybindSetting key when key.SettingId == INVISIBILITY_ABILITY_KEY_ID:
+            case SSKeybindSetting key when key.SettingId == HIJACK_ABILITY_KEY_ID:
                 OnAbilityKey(hub, key);
                 break;
 
@@ -163,7 +163,7 @@ internal static class Scp3114ServerSettings
     }
 
     /// <summary>
-    /// Handles activation of the SCP-3114 invisibility ability through its configured keybind.
+    /// Handles activation of the SCP-3114 hijack ability through its configured keybind.
     /// </summary>
     /// <param name="hub">The player who activated the keybind.</param>
     /// <param name="key">The keybind setting containing the input state.</param>
@@ -175,7 +175,7 @@ internal static class Scp3114ServerSettings
         Player player = Player.Get(hub);
         if (player != null)
         {
-            Scp3114InvisibilityAbility.OnAbility(player, key);
+            Scp3114HijackAbility.OnAbility(player, key);
         }
     }
 
@@ -196,9 +196,6 @@ internal static class Scp3114ServerSettings
                 return;
 
             if (role.Disguised)
-                return;
-
-            if (Scp3114InvisibilityAbility.IsActive(player))
                 return;
 
             if (role.SubroutineModule.TryGetSubroutine<Scp3114Dance>(out var scp3114Dance))

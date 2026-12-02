@@ -5,6 +5,7 @@ using PlayerRoles.PlayableScps.Scp3114;
 using PlayerRoles.PlayableScps.Subroutines;
 using PlayerStatsSystem;
 using SkeletonOverhaul.Enums;
+using SkeletonOverhaul.Utilities;
 using System.Reflection;
 using System.Reflection.Emit;
 using static PlayerRoles.PlayableScps.Scp3114.Scp3114DamageHandler;
@@ -153,25 +154,13 @@ internal static class Scp3114RolePatch
                     // Only strangle kills close the window.
                     if (scp3114DamageHandler.Subtype == HandlerType.Strangulation)
                     {
-                        // Override duration = 0 so the timer is triggered with 0 seconds
-                        __instance._maxKeyHoldTime = 0f;
-                        __instance._rpcType = Scp3114Strangle.RpcType.StrangleTimer;
-                        __instance.ServerSendRpc(true);
-
-                        // Back to "no override" for later RPCs.
-                        __instance._maxKeyHoldTime = float.MinValue;
+                        __instance.ForceSetStrangleWindow(0f);
                     }
                 }
                 break;
             case StrangleWindowType.ClearOnAnyKill:
                 {
-                    // Override duration = 0 so the timer is triggered with 0 seconds
-                    __instance._maxKeyHoldTime = 0f;
-                    __instance._rpcType = Scp3114Strangle.RpcType.StrangleTimer;
-                    __instance.ServerSendRpc(true);
-
-                    // Back to "no override" for later RPCs.
-                    __instance._maxKeyHoldTime = float.MinValue;
+                    __instance.ForceSetStrangleWindow(0f);
                 }
                 break;
         }

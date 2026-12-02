@@ -1,4 +1,5 @@
 ﻿using CustomPlayerEffects;
+using LabApi.Events.Handlers;
 using LabApi.Features.Wrappers;
 using PlayerRoles;
 using PlayerRoles.PlayableScps.Scp3114;
@@ -40,6 +41,15 @@ internal sealed class Scp3114EnragedAbility : Scp3114AbilityBase<Scp3114EnragedA
     protected override void OnSetup()
     {
         _revealWindow.Clear();
+        PlayerEvents.Hurt += OnPlayerHurt;
+        Scp3114Events.Revealed += OnRevealed;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnCleanup()
+    {
+        PlayerEvents.Hurt -= OnPlayerHurt;
+        Scp3114Events.Revealed -= OnRevealed;
     }
 
     /// <summary>
@@ -59,30 +69,33 @@ internal sealed class Scp3114EnragedAbility : Scp3114AbilityBase<Scp3114EnragedA
     /// <summary>
     /// Opens a temporary reveal window when an SCP-3114 player takes damage.
     /// </summary>
-    internal static void OnTakenDamage(Player player, Scp3114Role scp3114Role)
+    internal void OnPlayerHurt(LabApi.Events.Arguments.PlayerEvents.PlayerHurtEventArgs ev)
     {
-        if (!TryGet(player, out var ability))
+        if (ev.Player != Owner)
             return;
 
-        if (ability.IsEnraged)
+        if (IsEnraged)
             return;
 
-        ability._revealWindow.Trigger(5f);
-        player.SendHint("Reveal to become enraged!".ToColor(Color.red), 5f);
+        if (!ev.Player.ReferenceHub.GetDisguiseFlags().HasAnyFlag(SkeletonOverhaulPlugin.Instance.Config.AllowEnragedAbilityWhen))
+            return;
+
+        _revealWindow.Trigger(5f);
+        ev.Player.SendHint("Reveal to become enraged!".ToColor(Color.red), 5f);
     }
 
     /// <summary>
     /// Attempts to activate the enraged ability when an SCP-3114 player reveals themselves.
     /// </summary>
-    internal static void OnRevealed(Player player)
+    internal void OnRevealed(LabApi.Events.Arguments.Scp3114Events.Scp3114RevealedEventArgs ev)
     {
-        if (!TryGet(player, out var ability))
+        if (ev.Player != Owner)
             return;
 
-        if (!ability.IsWindowOpen || ability.IsEnraged)
+        if (!IsWindowOpen || IsEnraged)
             return;
 
-        ability.Activate();
+        Activate();
     }
 
     /// <summary>
