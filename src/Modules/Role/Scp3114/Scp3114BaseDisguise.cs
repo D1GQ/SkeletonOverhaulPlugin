@@ -40,6 +40,9 @@ internal static class Scp3114BaseDisguise
     {
         Timing.CallDelayed(delay, () =>
         {
+            if (scp3114.IsDestroyed)
+                return;
+
             if (scp3114.RoleBase is not Scp3114Role role)
                 return;
 

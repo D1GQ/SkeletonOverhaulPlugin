@@ -102,6 +102,9 @@ internal static class Scp3114RolePatch
         {
             Timing.CallDelayed(0.5f, () =>
             {
+                if (__instance == null)
+                    return;
+
                 __instance._rpcType = Scp3114Strangle.RpcType.StrangleTimer;
                 __instance.ServerSendRpc(true);
             });

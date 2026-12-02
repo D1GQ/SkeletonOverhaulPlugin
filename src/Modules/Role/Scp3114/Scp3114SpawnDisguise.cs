@@ -59,7 +59,7 @@ internal static class Scp3114SpawnDisguise
     /// </summary>
     /// <param name="player">The SCP-3114 player whose spawn disguise is being initialized.</param>
     /// <param name="scp3114Role">The SCP-3114 role containing the current disguise identity.</param>
-    internal static void LateUpdateSpawnDisguise(Player player, Scp3114Role scp3114Role)
+    internal static void FinalizeSpawnDisguise(Player player, Scp3114Role scp3114Role)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.StartDisguised)
             return;
