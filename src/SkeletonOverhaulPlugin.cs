@@ -2,7 +2,6 @@
 using LabApi.Events.CustomHandlers;
 using LabApi.Features;
 using LabApi.Loader.Features.Plugins;
-using SkeletonOverhaul.Data;
 using SkeletonOverhaul.Modules;
 using SkeletonOverhaul.Modules.Role.Scp3114;
 using static SkeletonOverhaul.SkeletonOverhaulPlugin;
@@ -28,7 +27,6 @@ internal partial class SkeletonOverhaulPlugin : Plugin<SkeletonOverhaulConfig>
     public override void Enable()
     {
         Instance = this;
-        DataManager.Initialize();
         Harmony = new(PluginInfo.PluginGuid);
         Harmony.PatchAll();
         CustomHandlersManager.RegisterEventsHandler(EventsHandler);

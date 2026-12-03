@@ -1,9 +1,10 @@
 ﻿using HarmonyLib;
+using LabApi.Features.Wrappers;
 using PlayerRoles;
 using PlayerRoles.PlayableScps;
 using PlayerRoles.PlayableScps.Scp3114;
 using PlayerRoles.RoleAssign;
-using SkeletonOverhaul.Data;
+using SkeletonOverhaul.Modules.Role.Scp3114;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -83,7 +84,15 @@ internal static class Scp3114RoleAssignmentPatch
         // Only SCP-3114 reads from the plugin's data; everything else stays vanilla.
         if (scp == RoleTypeId.Scp3114)
         {
-            return DataManager.SkeletonOverhaulData.GetUserScp3114Preference(ply);
+            if (Player.TryGet(ply.gameObject, out var player) &&
+                Scp3114ServerSettings.Scp3114Preference.TryGet(player, out var pref))
+            {
+                return pref;
+            }
+            else
+            {
+                return 0;
+            }
         }
 
         // Defer to the game's own lookup for all other SCPs.

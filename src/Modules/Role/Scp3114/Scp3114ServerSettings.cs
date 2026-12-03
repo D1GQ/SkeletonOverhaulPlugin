@@ -1,7 +1,6 @@
 ﻿using LabApi.Features.Wrappers;
 using Mirror;
 using PlayerRoles.PlayableScps.Scp3114;
-using SkeletonOverhaul.Data;
 using SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 using UnityEngine;
 using UserSettings.ServerSpecific;
@@ -27,6 +26,8 @@ internal static class Scp3114ServerSettings
     /// The setting ID assigned to the dance keybind.
     /// </summary>
     private const int DANCE_KEY_ID = 311405;
+
+    internal static readonly PlayerItemLookup<int> Scp3114Preference = new();
 
     /// <summary>
     /// Gets or sets the header for SCP spawn preference settings.
@@ -105,23 +106,6 @@ internal static class Scp3114ServerSettings
     }
 
     /// <summary>
-    /// Synchronizes the SCP-3114 spawn preference setting with a specific player using their saved preference.
-    /// </summary>
-    /// <param name="player">The player whose settings should be synchronized.</param>
-    internal static void SyncSetting(Player player)
-    {
-        int saved = DataManager.SkeletonOverhaulData.GetUserScp3114Preference(player.ReferenceHub);
-
-        var perPlayer = new SSSliderSetting(SCP3114_SPAWN_PREFERENCE_ID, "SCP-3114", -5, 5, saved, true, valueToStringFormat: "0");
-
-        var list = (ServerSpecificSettingsSync.DefinedSettings ?? [])
-            .Select(s => s.SettingId == SCP3114_SPAWN_PREFERENCE_ID ? perPlayer : s)
-            .ToArray();
-
-        ServerSpecificSettingsSync.SendToPlayer(player.ReferenceHub, list);
-    }
-
-    /// <summary>
     /// Handles incoming server-specific setting value changes.
     /// </summary>
     /// <param name="hub">The player whose setting value changed.</param>
@@ -154,12 +138,10 @@ internal static class Scp3114ServerSettings
         if (slider.SyncDragging)
             return;
 
-        int value = slider.SyncIntValue;
-        if (value == DataManager.SkeletonOverhaulData.GetUserScp3114Preference(hub))
+        if (!Player.TryGet(hub.gameObject, out var player))
             return;
 
-        DataManager.SkeletonOverhaulData.SetUserScp3114Preference(hub, value);
-        DataManager.SaveSkeletonOverhaulData();
+        Scp3114Preference[player] = slider.SyncIntValue;
     }
 
     /// <summary>

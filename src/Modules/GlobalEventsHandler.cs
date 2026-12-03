@@ -13,11 +13,6 @@ namespace SkeletonOverhaul.Modules;
 
 internal sealed class GlobalEventsHandler : CustomEventsHandler
 {
-    public override void OnPlayerJoined(PlayerJoinedEventArgs ev)
-    {
-        Scp3114ServerSettings.SyncSetting(ev.Player);
-    }
-
     public override void OnPlayerLeft(PlayerLeftEventArgs ev)
     {
         PlayerItemLookup.InvokePlayerLeft(ev.Player);
