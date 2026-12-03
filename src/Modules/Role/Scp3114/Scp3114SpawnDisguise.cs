@@ -1,7 +1,9 @@
 ﻿
 using InventorySystem;
+using LabApi.Events.Handlers;
 using LabApi.Features.Extensions;
 using LabApi.Features.Wrappers;
+using MEC;
 using Mirror;
 using PlayerRoles;
 using PlayerRoles.PlayableScps.Scp3114;
@@ -21,12 +23,68 @@ internal static class Scp3114SpawnDisguise
     internal const string SPAWN_DISGUISE_RAGDOLL_POSTFIX = "<size=0>INITIAL-DISGUISE</size>";
 
     /// <summary>
+    /// Subscribes to the events required to create and finalize spawn disguises.
+    /// </summary>
+    internal static void Initialize()
+    {
+        PlayerEvents.Spawning += OnPlayerSpawning;
+        PlayerEvents.ChangedRole += OnPlayerChangedRole;
+    }
+
+    /// <summary>
+    /// Unsubscribes from the events registered by <see cref="Initialize"/>.
+    /// </summary>
+    internal static void Uninitialize()
+    {
+        PlayerEvents.Spawning -= OnPlayerSpawning;
+        PlayerEvents.ChangedRole -= OnPlayerChangedRole;
+    }
+
+    /// <summary>
+    /// Creates a spawn disguise for a spawning SCP-3114 player and, when the role uses spawnpoints,
+    /// overrides the spawn position to the disguised role's spawn point.
+    /// </summary>
+    /// <param name="ev">The player spawning event arguments.</param>
+    private static void OnPlayerSpawning(LabApi.Events.Arguments.PlayerEvents.PlayerSpawningEventArgs ev)
+    {
+        if (ev.Role is not Scp3114Role role)
+            return;
+
+        var spawnPoint = TrySpawnDisguise(ev.Player, role);
+        if (spawnPoint != null && ev.Role._spawnFlags.HasFlag(RoleSpawnFlags.UseSpawnpoint))
+        {
+            ev.SetSpawnpoint(Vector3.zero, spawnPoint.Value.rot);
+
+            Timing.CallDelayed(0.1f, () =>
+            {
+                if (role == null)
+                    return;
+
+                ev.Player.Position = spawnPoint.Value.pos;
+                role.FpcModule.MouseLook.CurrentHorizontal = spawnPoint.Value.rot;
+            });
+        }
+    }
+
+    /// <summary>
+    /// Finalizes the spawn disguise once the player has fully changed to SCP-3114.
+    /// </summary>
+    /// <param name="ev">The player changed role event arguments.</param>
+    private static void OnPlayerChangedRole(LabApi.Events.Arguments.PlayerEvents.PlayerChangedRoleEventArgs ev)
+    {
+        if (ev.NewRole is not Scp3114Role role)
+            return;
+
+        FinalizeSpawnDisguise(ev.Player, role);
+    }
+
+    /// <summary>
     /// Attempts to create an initial disguise for an SCP-3114 player and determine a spawn position.
     /// </summary>
     /// <param name="player">The SCP-3114 player receiving the disguise.</param>
     /// <param name="scp3114Role">The SCP-3114 role whose identity will be assigned the disguise.</param>
     /// <returns>A tuple containing the spawn position and rotation if successful; otherwise, <see langword="null"/>.</returns>
-    internal static (Vector3 pos, float rot)? TrySpawnDisguise(Player player, Scp3114Role scp3114Role)
+    private static (Vector3 pos, float rot)? TrySpawnDisguise(Player player, Scp3114Role scp3114Role)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.StartDisguised)
             return null;
@@ -59,7 +117,7 @@ internal static class Scp3114SpawnDisguise
     /// </summary>
     /// <param name="player">The SCP-3114 player whose spawn disguise is being initialized.</param>
     /// <param name="scp3114Role">The SCP-3114 role containing the current disguise identity.</param>
-    internal static void FinalizeSpawnDisguise(Player player, Scp3114Role scp3114Role)
+    private static void FinalizeSpawnDisguise(Player player, Scp3114Role scp3114Role)
     {
         if (!SkeletonOverhaulPlugin.Instance.Config.StartDisguised)
             return;

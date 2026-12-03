@@ -1,5 +1,4 @@
-﻿
-using LabApi.Features.Wrappers;
+﻿using LabApi.Features.Wrappers;
 using MEC;
 using PlayerRoles.PlayableScps.Scp3114;
 
@@ -10,11 +9,6 @@ namespace SkeletonOverhaul.Modules.Role.Scp3114;
 /// </summary>
 internal static class Scp3114BaseDisguise
 {
-    /// <summary>
-    /// Tracks the last time each player had their spawn set.
-    /// </summary>
-    internal static readonly PlayerItemLookup<DateTime> LastTimeSpawnSet = new();
-
     /// <summary>
     /// Resends the disguise identity of all players currently in the round.
     /// </summary>

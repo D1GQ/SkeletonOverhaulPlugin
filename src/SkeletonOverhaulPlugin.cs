@@ -33,6 +33,7 @@ internal partial class SkeletonOverhaulPlugin : Plugin<SkeletonOverhaulConfig>
         Harmony.PatchAll();
         CustomHandlersManager.RegisterEventsHandler(EventsHandler);
         Scp3114ServerSettings.Initialize();
+        Scp3114SpawnDisguise.Initialize();
     }
 
     public override void Disable()
@@ -44,6 +45,7 @@ internal partial class SkeletonOverhaulPlugin : Plugin<SkeletonOverhaulConfig>
         }
         CustomHandlersManager.UnregisterEventsHandler(EventsHandler);
         Scp3114ServerSettings.Uninitialize();
+        Scp3114SpawnDisguise.Uninitialize();
 
         Instance = null!;
     }

@@ -28,23 +28,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         Scp3114SpawnDisguise.DisposeRagdoll(role);
     }
 
-    public override void OnPlayerSpawned(PlayerSpawnedEventArgs ev)
-    {
-        Scp3114BaseDisguise.LastTimeSpawnSet[ev.Player] = DateTime.UtcNow;
-    }
-
-    public override void OnPlayerSpawning(PlayerSpawningEventArgs ev)
-    {
-        if (ev.Role is not Scp3114Role role)
-            return;
-
-        var spawnPoint = Scp3114SpawnDisguise.TrySpawnDisguise(ev.Player, role);
-        if (spawnPoint != null && ev.Role._spawnFlags.HasFlag(RoleSpawnFlags.UseSpawnpoint))
-        {
-            ev.SetSpawnpoint(spawnPoint.Value.pos, spawnPoint.Value.rot);
-        }
-    }
-
     public override void OnPlayerChangingRole(PlayerChangingRoleEventArgs ev)
     {
         if (ev.OldRole is not Scp3114Role role)
@@ -60,7 +43,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
 
         Scp3114HijackAbility.Setup(ev.Player, role);
         Scp3114EnragedAbility.Setup(ev.Player, role);
-        Scp3114SpawnDisguise.FinalizeSpawnDisguise(ev.Player, role);
         ev.Player.SendBroadcast("<b>Scp-3114 Rework Provided By: ".ToColor(Color.red)
             + $"{SkeletonOverhaulPlugin.PluginInfo.PluginName} v{SkeletonOverhaulPlugin.PluginInfo.PluginVersion}".ToColor(Color.gray) + "</b>", 10, shouldClearPrevious: true);
     }
@@ -116,24 +98,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         {
             scp3114Disguise.Cooldown.Trigger(SkeletonOverhaulPlugin.Instance.Config.RagdollCooldownAfterDisguiseSeconds);
             scp3114Disguise.ServerSendRpc(true);
-        }
-    }
-
-    public override void OnPlayerValidatedVisibility(PlayerValidatedVisibilityEventArgs ev)
-    {
-        if (ev.Target.RoleBase is not Scp3114Role role)
-            return;
-
-        if (!role.Disguised)
-            return;
-
-        if (!Scp3114BaseDisguise.LastTimeSpawnSet.TryGet(ev.Player, out var lastRoleSetTime))
-            return;
-
-        // Hide player when setting up Disguise
-        if (DateTime.UtcNow < lastRoleSetTime.AddSeconds(0.5f))
-        {
-            ev.IsVisible = false;
         }
     }
 }
