@@ -127,6 +127,12 @@ internal sealed class Scp3114HijackAbility : Scp3114AbilityBase<Scp3114HijackAbi
         if (!TryGet(player, out var ability))
             return;
 
+        if (ability.OnCooldown)
+        {
+            player.SendHint($"Hijack on cooldown: {ability._cooldown.Remaining:0}s".ToColor(Color.red));
+            return;
+        }
+
         if (ability._strangle.SyncTarget is { Target: not null })
             return;
 
@@ -139,12 +145,6 @@ internal sealed class Scp3114HijackAbility : Scp3114AbilityBase<Scp3114HijackAbi
         if (ability._active)
         {
             ability.Cancel();
-            return;
-        }
-
-        if (ability.OnCooldown)
-        {
-            player.SendHint($"Hijack on cooldown: {ability._cooldown.Remaining:0}s".ToColor(Color.red));
             return;
         }
 
