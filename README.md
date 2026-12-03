@@ -9,9 +9,9 @@ SkeletonOverhaul is a gameplay rework for SCP-3114 that expands its abilities, i
 - **Role Configuration**: Allows servers to enable or disable SCP-3114 entirely.
 - **Spawn Compatibility**: Allows servers to configure which SCPs can be assigned alongside SCP-3114.
 - **Spawn Preference Integration**: Integrates SCP-3114 into the existing SCP spawn preference system.
-- **Invisibility Ability**: Allows SCP-3114 to become invisible, providing new opportunities to evade and surprise other players.
-- **Enraged Ability**: Allows SCP-3114 to enter an enraged state when taking damage while in a spawn disguised, enhancing its combat capabilities.
-- **Spawn Disguise**: Allows SCP-3114 to spawn disguised as Class-D or Scient.
+- **Hijack Ability**: Allows SCP-3114 to strangle a target, kill them after a short hold, and take their identity, items, and ammo, gaining hume shield based on the target's health. Activated with the SCP-3114 keybind in the server-specific settings.
+- **Enraged Ability**: Allows SCP-3114 to enter an enraged state when taking damage while in a spawn disguise, enhancing its combat capabilities.
+- **Spawn Disguise**: Allows SCP-3114 to spawn disguised as Class-D or Scientist.
 
 ## Installation
 
