@@ -377,7 +377,7 @@ internal sealed class Scp3114HijackAbility : Scp3114AbilityBase<Scp3114HijackAbi
         var multiplier = SkeletonOverhaulPlugin.Instance.Config.HijackMaxHumeShieldTakenFromTargetHealthMultiplier;
         var newHume = (victim.Health + victim.ArtificialHealth) * multiplier;
         Owner.MaxHumeShield += newHume;
-        Owner.HumeShield += newHume * multiplier;
+        Owner.HumeShield += newHume / 2;
         victim.Damage(new Scp3114DamageHandler(Owner.ReferenceHub, float.MaxValue, Scp3114DamageHandler.HandlerType.Strangulation));
     }
 
