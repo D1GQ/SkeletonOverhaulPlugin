@@ -1,5 +1,4 @@
-﻿
-using InventorySystem;
+﻿using InventorySystem;
 using LabApi.Events.Handlers;
 using LabApi.Features.Extensions;
 using LabApi.Features.Wrappers;

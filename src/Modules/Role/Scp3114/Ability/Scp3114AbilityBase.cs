@@ -1,5 +1,6 @@
 ﻿using LabApi.Features.Wrappers;
 using Mirror;
+using PlayerRoles;
 using PlayerRoles.PlayableScps.Scp3114;
 using UnityEngine;
 
@@ -76,8 +77,8 @@ internal abstract class Scp3114AbilityBase<T> : MonoBehaviour where T : Scp3114A
         if (!NetworkServer.active)
             return;
 
-        // The owner left or is no longer SCP-3114: this ability has no reason to exist anymore.
-        if (Owner == null || Owner.RoleBase is not Scp3114Role)
+        // The owner left or is no longer SCP-3114, this ability has no reason to exist anymore.
+        if (Owner == null || Owner.Role != RoleTypeId.Scp3114)
         {
             Destroy(this);
             return;
@@ -94,6 +95,8 @@ internal abstract class Scp3114AbilityBase<T> : MonoBehaviour where T : Scp3114A
             return;
 
         if (AbilityLookup.TryGet(Owner, out var current) && ReferenceEquals(current, this))
+        {
             AbilityLookup.Remove(Owner);
+        }
     }
 }
