@@ -4,7 +4,6 @@ using LabApi.Events.Arguments.Scp3114Events;
 using LabApi.Events.CustomHandlers;
 using PlayerRoles;
 using PlayerRoles.PlayableScps.Scp3114;
-using SkeletonOverhaul.Modules.Role.Scp3114;
 using SkeletonOverhaul.Modules.Role.Scp3114.Ability;
 using SkeletonOverhaul.Utilities;
 using UnityEngine;
@@ -16,19 +15,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
     public override void OnPlayerLeft(PlayerLeftEventArgs ev)
     {
         PlayerItemLookup.InvokePlayerLeft(ev.Player);
-
-        if (ev.Player.RoleBase is not Scp3114Role role)
-            return;
-
-        Scp3114SpawnDisguise.DisposeRagdoll(role);
-    }
-
-    public override void OnPlayerChangingRole(PlayerChangingRoleEventArgs ev)
-    {
-        if (ev.OldRole is not Scp3114Role role)
-            return;
-
-        Scp3114SpawnDisguise.DisposeRagdoll(role);
     }
 
     public override void OnPlayerChangedRole(PlayerChangedRoleEventArgs ev)
@@ -87,7 +73,6 @@ internal sealed class GlobalEventsHandler : CustomEventsHandler
         if (ev.Player.RoleBase is not Scp3114Role role)
             return;
 
-        Scp3114SpawnDisguise.DisposeRagdoll(role);
         if (role.SubroutineModule.TryGetSubroutine<Scp3114Disguise>(out var scp3114Disguise) &&
             SkeletonOverhaulPlugin.Instance.Config.RagdollCooldownAfterDisguiseSeconds > 0f)
         {

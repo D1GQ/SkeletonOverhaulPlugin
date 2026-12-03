@@ -157,9 +157,9 @@ internal sealed class Scp3114HijackAbility : Scp3114AbilityBase<Scp3114HijackAbi
         _cooldown.Trigger(SkeletonOverhaulPlugin.Instance.Config.HijackAbilityCooldownSeconds);
         _awaitingReady = true;
 
-        Scp3114Events.Disguised += OnDisguised;
-        Scp3114Events.StrangleStarted += OnStrangleStarted;
-        Scp3114Events.StrangleAborted += OnStrangleAborted;
+        Scp3114Events.Disguised += OnScp3114Disguised;
+        Scp3114Events.StrangleStarted += OnScp3114StrangleStarted;
+        Scp3114Events.StrangleAborted += OnScp3114StrangleAborted;
         PlayerEvents.Death += OnPlayerDeath;
         PlayerEvents.Hurting += OnPlayerHurting;
         RagdollManager.OnRagdollSpawned += OnRagdollSpawned;
@@ -178,9 +178,9 @@ internal sealed class Scp3114HijackAbility : Scp3114AbilityBase<Scp3114HijackAbi
     /// <inheritdoc/>
     protected override void OnCleanup()
     {
-        Scp3114Events.Disguised -= OnDisguised;
-        Scp3114Events.StrangleStarted -= OnStrangleStarted;
-        Scp3114Events.StrangleAborted -= OnStrangleAborted;
+        Scp3114Events.Disguised -= OnScp3114Disguised;
+        Scp3114Events.StrangleStarted -= OnScp3114StrangleStarted;
+        Scp3114Events.StrangleAborted -= OnScp3114StrangleAborted;
         PlayerEvents.Death -= OnPlayerDeath;
         PlayerEvents.Hurting -= OnPlayerHurting;
         RagdollManager.OnRagdollSpawned -= OnRagdollSpawned;
@@ -208,7 +208,7 @@ internal sealed class Scp3114HijackAbility : Scp3114AbilityBase<Scp3114HijackAbi
     /// Cancels the hijack window if the owner becomes disguised through another means.
     /// </summary>
     /// <param name="ev">The disguise event arguments.</param>
-    private void OnDisguised(Scp3114DisguisedEventArgs ev)
+    private void OnScp3114Disguised(Scp3114DisguisedEventArgs ev)
     {
         if (Owner != ev.Player)
             return;
@@ -227,7 +227,7 @@ internal sealed class Scp3114HijackAbility : Scp3114AbilityBase<Scp3114HijackAbi
     /// hijack ability is the one that initiated the strangle.
     /// </summary>
     /// <param name="ev">The strangle-started event arguments.</param>
-    private void OnStrangleStarted(Scp3114StrangleStartedEventArgs ev)
+    private void OnScp3114StrangleStarted(Scp3114StrangleStartedEventArgs ev)
     {
         if (ev.Player != Owner || !_active || ev.Target == null)
             return;
@@ -240,7 +240,7 @@ internal sealed class Scp3114HijackAbility : Scp3114AbilityBase<Scp3114HijackAbi
     /// Triggered when the strangle subroutine is aborted. Cancels the ability if still active.
     /// </summary>
     /// <param name="ev">The strangle-aborted event arguments.</param>
-    private void OnStrangleAborted(Scp3114StrangleAbortedEventArgs ev)
+    private void OnScp3114StrangleAborted(Scp3114StrangleAbortedEventArgs ev)
     {
         if (Owner != ev.Player)
             return;

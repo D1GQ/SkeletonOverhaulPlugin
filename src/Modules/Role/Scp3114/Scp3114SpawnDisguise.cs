@@ -26,8 +26,11 @@ internal static class Scp3114SpawnDisguise
     /// </summary>
     internal static void Initialize()
     {
+        PlayerEvents.Left += OnPlayerLeft; ;
         PlayerEvents.Spawning += OnPlayerSpawning;
+        PlayerEvents.ChangingRole += OnPlayerChangingRole;
         PlayerEvents.ChangedRole += OnPlayerChangedRole;
+        Scp3114Events.Revealed += OnScp3114Revealed;
     }
 
     /// <summary>
@@ -35,8 +38,23 @@ internal static class Scp3114SpawnDisguise
     /// </summary>
     internal static void Uninitialize()
     {
+        PlayerEvents.Left -= OnPlayerLeft; ;
         PlayerEvents.Spawning -= OnPlayerSpawning;
+        PlayerEvents.ChangingRole -= OnPlayerChangingRole;
         PlayerEvents.ChangedRole -= OnPlayerChangedRole;
+        Scp3114Events.Revealed -= OnScp3114Revealed;
+    }
+
+    /// <summary>
+    /// Destroys the spawn disguise ragdoll when a player playing as SCP-3114 leaves the server.
+    /// </summary>
+    /// <param name="ev">The player left event arguments.</param>
+    private static void OnPlayerLeft(LabApi.Events.Arguments.PlayerEvents.PlayerLeftEventArgs ev)
+    {
+        if (ev.Player.RoleBase is not Scp3114Role role)
+            return;
+
+        DisposeRagdoll(role);
     }
 
     /// <summary>
@@ -66,6 +84,19 @@ internal static class Scp3114SpawnDisguise
     }
 
     /// <summary>
+    /// Destroys the spawn disguise ragdoll when a player is changing away from the SCP-3114 role.
+    /// </summary>
+    /// <param name="ev">The player changing role event arguments.</param>
+    private static void OnPlayerChangingRole(LabApi.Events.Arguments.PlayerEvents.PlayerChangingRoleEventArgs ev)
+    {
+        if (ev.OldRole is not Scp3114Role role)
+            return;
+
+        DisposeRagdoll(role);
+    }
+
+
+    /// <summary>
     /// Finalizes the spawn disguise once the player has fully changed to SCP-3114.
     /// </summary>
     /// <param name="ev">The player changed role event arguments.</param>
@@ -75,6 +106,18 @@ internal static class Scp3114SpawnDisguise
             return;
 
         FinalizeSpawnDisguise(ev.Player, role);
+    }
+
+    /// <summary>
+    /// Destroys the spawn disguise ragdoll once SCP-3114 reveals itself.
+    /// </summary>
+    /// <param name="ev">The SCP-3114 revealed event arguments.</param>
+    private static void OnScp3114Revealed(LabApi.Events.Arguments.Scp3114Events.Scp3114RevealedEventArgs ev)
+    {
+        if (ev.Player.RoleBase is not Scp3114Role role)
+            return;
+
+        DisposeRagdoll(role);
     }
 
     /// <summary>
@@ -134,7 +177,7 @@ internal static class Scp3114SpawnDisguise
     /// Destroys the ragdoll associated with an SCP-3114 spawn disguise, if one exists.
     /// </summary>
     /// <param name="scp3114Role">The SCP-3114 role whose spawn disguise ragdoll should be destroyed.</param>
-    internal static void DisposeRagdoll(Scp3114Role scp3114Role)
+    private static void DisposeRagdoll(Scp3114Role scp3114Role)
     {
         var ragdoll = scp3114Role.CurIdentity.Ragdoll;
         if (ragdoll != null && ragdoll.Info.Nickname.Contains(SPAWN_DISGUISE_RAGDOLL_POSTFIX))

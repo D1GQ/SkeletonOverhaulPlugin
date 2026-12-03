@@ -42,14 +42,14 @@ internal sealed class Scp3114EnragedAbility : Scp3114AbilityBase<Scp3114EnragedA
     {
         _revealWindow.Clear();
         PlayerEvents.Hurt += OnPlayerHurt;
-        Scp3114Events.Revealed += OnRevealed;
+        Scp3114Events.Revealed += OnScp3114Revealed;
     }
 
     /// <inheritdoc/>
     protected override void OnCleanup()
     {
         PlayerEvents.Hurt -= OnPlayerHurt;
-        Scp3114Events.Revealed -= OnRevealed;
+        Scp3114Events.Revealed -= OnScp3114Revealed;
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ internal sealed class Scp3114EnragedAbility : Scp3114AbilityBase<Scp3114EnragedA
     /// <summary>
     /// Attempts to activate the enraged ability when an SCP-3114 player reveals themselves.
     /// </summary>
-    internal void OnRevealed(LabApi.Events.Arguments.Scp3114Events.Scp3114RevealedEventArgs ev)
+    internal void OnScp3114Revealed(LabApi.Events.Arguments.Scp3114Events.Scp3114RevealedEventArgs ev)
     {
         if (ev.Player != Owner)
             return;
