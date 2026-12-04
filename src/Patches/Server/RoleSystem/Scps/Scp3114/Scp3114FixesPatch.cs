@@ -14,7 +14,7 @@ internal static class Scp3114FixesPatch
 {
     [HarmonyPatch(typeof(Scp3114Strangle), nameof(Scp3114Strangle.ServerUpdateTarget))]
     [HarmonyPrefix]
-    private static bool Strangle_ServerUpdateTarget_Prefix(Scp3114Strangle __instance)
+    private static bool Scp3114Strangle_ServerUpdateTarget_Prefix(Scp3114Strangle __instance)
     {
         if (__instance.SyncTarget == null)
             return false;
@@ -39,7 +39,7 @@ internal static class Scp3114FixesPatch
 
     [HarmonyPatch(typeof(Scp3114Strangle), nameof(Scp3114Strangle.SyncTarget), MethodType.Setter)]
     [HarmonyPostfix]
-    private static void Strangle_SyncTarget_Postfix(Scp3114Strangle __instance, Scp3114Strangle.StrangleTarget? value)
+    private static void Scp3114Strangle_SyncTarget_Postfix(Scp3114Strangle __instance, Scp3114Strangle.StrangleTarget? value)
     {
         // Only interesting on the server, when a target was being SET not cleared, and the setter did
         // not actually store it _syncTarget still null, a LabApi handler cancelled StrangleStarting.
@@ -57,7 +57,7 @@ internal static class Scp3114FixesPatch
 
     [HarmonyPatch(typeof(Scp3114History), nameof(Scp3114History.OnStatusChanged))]
     [HarmonyPrefix]
-    private static bool History_OnStatusChanged_Prefix(Scp3114History __instance)
+    private static bool Scp3114History_OnStatusChanged_Prefix(Scp3114History __instance)
     {
         return IsHistoryValid(__instance);
     }
@@ -71,7 +71,7 @@ internal static class Scp3114FixesPatch
 
     [HarmonyPatch(typeof(Scp3114History), nameof(Scp3114History.ResetObject))]
     [HarmonyFinalizer]
-    private static Exception? History_ResetObject_Finalizer(Scp3114History __instance, Exception __exception)
+    private static Exception? Scp3114History_ResetObject_Finalizer(Scp3114History __instance, Exception __exception)
     {
         if (__exception == null)
             return null;
@@ -91,7 +91,7 @@ internal static class Scp3114FixesPatch
     // We replace the immediate send with a delayed one that waits until the client is ready.
     [HarmonyPatch(typeof(Scp3114Identity), nameof(Scp3114Identity.OnPlayerAdded))]
     [HarmonyPrefix]
-    private static bool Identity_OnPlayerAdded_Prefix(Scp3114Identity __instance, ReferenceHub player)
+    private static bool Scp3114Identity_OnPlayerAdded_Prefix(Scp3114Identity __instance, ReferenceHub player)
     {
         if (NetworkServer.active)
             Timing.RunCoroutine(CoSendIdentityWhenReady(__instance, player), __instance.Role.gameObject);
@@ -129,7 +129,7 @@ internal static class Scp3114FixesPatch
     // pooled role instance does not carry entries over to the next player.
     [HarmonyPatch(typeof(Scp3114Disguise), nameof(Scp3114Disguise.ResetObject))]
     [HarmonyPostfix]
-    private static void Disguise_ResetObject_Postfix(Scp3114Disguise __instance)
+    private static void Scp3114Disguise_ResetObject_Postfix(Scp3114Disguise __instance)
     {
         __instance._prevUnitIds.Clear();
     }
@@ -137,7 +137,7 @@ internal static class Scp3114FixesPatch
     // Also prune during the round, every time a ragdoll is created, drop entries whose ragdoll was destroyed.
     [HarmonyPatch(typeof(Scp3114Disguise), nameof(Scp3114Disguise.ServerOnRagdollCreated))]
     [HarmonyPostfix]
-    private static void Disguise_ServerOnRagdollCreated_Postfix(Scp3114Disguise __instance)
+    private static void Scp3114Disguise_ServerOnRagdollCreated_Postfix(Scp3114Disguise __instance)
     {
         var dead = new List<BasicRagdoll>();
         foreach (BasicRagdoll key in __instance._prevUnitIds.Keys)
