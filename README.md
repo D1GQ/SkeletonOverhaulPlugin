@@ -18,7 +18,7 @@ SkeletonOverhaul is a gameplay rework for SCP-3114 that expands its abilities, i
 This plugin requires:
 
 - [LabAPI](https://github.com/northwood-studios/LabAPI)
-- [0Harmony v2.2.2](https://github.com/pardeike/Harmony/releases/tag/v2.2.2.0)
+- [0Harmony v2.2.2+](https://github.com/pardeike/Harmony/releases/tag/v2.2.2.0)
 
 1. Download the latest SkeletonOverhaul release from the releases page.
 2. Download the required `0Harmony.dll` separately.
