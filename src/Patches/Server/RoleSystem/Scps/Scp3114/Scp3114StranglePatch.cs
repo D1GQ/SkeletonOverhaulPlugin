@@ -3,6 +3,8 @@ using PlayerRoles.PlayableScps;
 using PlayerRoles.PlayableScps.Scp3114;
 using UnityEngine;
 
+namespace SkeletonOverhaul.Patches.Server.RoleSystem.Scps.Scp3114;
+
 [HarmonyPatch]
 internal static class Scp3114StranglePatch
 {
